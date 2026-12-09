@@ -15,95 +15,106 @@
       --accent-soft: #e3ece5;
       --text: #243028;
       --hint: #758479;
-      --border: #dfe6e0;
-      --inc-color: #2e8555;
-      --exp-color: #c95858;
+      --border: #d5dfd7;
+      --inc-color: #267a4c;
+      --inc-bg: #eef8f2;
+      --exp-color: #c24646;
+      --exp-bg: #fdf1f1;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); padding-bottom: 84px; }
+    body { margin: 0; padding: 12px; background: var(--bg); color: var(--text); padding-bottom: 84px; }
     
     .card {
       background: var(--card);
       border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
       box-shadow: 0 4px 16px rgba(36, 48, 40, 0.04);
       border: 1px solid var(--border);
     }
 
-    /* Нижняя навигация (4 вкладки) */
+    /* Нижняя навигация с заметным выделением активной вкладки */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0;
-      background: rgba(255, 255, 255, 0.96);
+      background: rgba(255, 255, 255, 0.98);
       backdrop-filter: blur(10px);
       display: grid; grid-template-columns: repeat(4, 1fr);
-      padding: 8px 6px 18px;
+      gap: 6px;
+      padding: 8px 10px 18px;
       border-top: 1px solid var(--border);
       z-index: 100;
     }
     .nav-btn {
-      background: none; border: none; color: var(--hint);
+      background: transparent; border: none; color: var(--hint);
       font-size: 11px; font-weight: 600; display: flex;
-      flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 2px;
+      flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; cursor: pointer; padding: 7px 4px;
+      border-radius: 12px; transition: all 0.2s ease;
     }
-    .nav-btn.active { color: var(--accent); }
-    .nav-icon { font-size: 19px; }
+    .nav-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-weight: 700;
+      box-shadow: inset 0 0 0 1.5px var(--accent);
+    }
+    .nav-icon { font-size: 18px; }
 
     .screen { display: none; }
     .screen.active { display: block; }
 
-    /* Шапка баланса */
+    /* Компактная шапка баланса, чтобы кнопка сохранения помещалась на экран */
     .balance-header {
       background: linear-gradient(135deg, #6d9478 0%, #52775d 100%);
-      color: #fff; border-radius: 20px; padding: 18px; margin-bottom: 14px;
-      box-shadow: 0 6px 20px rgba(82, 119, 93, 0.2);
+      color: #fff; border-radius: 18px; padding: 14px 16px; margin-bottom: 12px;
+      box-shadow: 0 6px 20px rgba(82, 119, 93, 0.18);
     }
-    .balance-title { font-size: 13px; opacity: 0.9; }
-    .balance-amount { font-size: 30px; font-weight: 800; margin: 4px 0 12px; }
+    .balance-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+    .balance-title { font-size: 12px; opacity: 0.9; }
+    .balance-amount { font-size: 24px; font-weight: 800; }
     .stats-pill {
       display: flex; background: rgba(255, 255, 255, 0.16);
-      border-radius: 14px; padding: 10px 12px; justify-content: space-between;
+      border-radius: 12px; padding: 8px 12px; justify-content: space-between;
     }
-    .stat-col { font-size: 13px; }
-    .stat-col span { display: block; font-size: 11px; opacity: 0.85; }
+    .stat-col { font-size: 12px; }
+    .stat-col span { display: block; font-size: 10px; opacity: 0.85; }
 
     /* Ввод суммы */
-    .amount-wrapper { position: relative; margin-bottom: 12px; }
+    .amount-wrapper { position: relative; margin-bottom: 10px; }
     .amount-input {
-      width: 100%; padding: 14px 40px 14px 16px;
-      border: 2px solid var(--border); border-radius: 14px;
+      width: 100%; padding: 11px 38px 11px 14px;
+      border: 2px solid var(--border); border-radius: 13px;
       background: var(--soft); color: var(--text);
-      font-size: 28px; font-weight: 800; text-align: center; outline: none;
+      font-size: 24px; font-weight: 800; text-align: center; outline: none;
     }
     .amount-input:focus { border-color: var(--accent); background: #fff; }
-    .currency-sign { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 22px; color: var(--accent); font-weight: 700; }
+    .currency-sign { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 20px; color: var(--accent); font-weight: 700; }
 
     /* Переключатель */
-    .tabs { display: flex; gap: 8px; margin-bottom: 12px; background: var(--soft); padding: 4px; border-radius: 12px; }
-    .tab { flex: 1; padding: 10px; border: none; border-radius: 9px; background: transparent; color: var(--hint); font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 10px; background: var(--soft); padding: 4px; border-radius: 11px; }
+    .tab { flex: 1; padding: 8px; border: none; border-radius: 8px; background: transparent; color: var(--hint); font-size: 13.5px; font-weight: 700; cursor: pointer; transition: 0.15s; }
     .tab.active.exp-tab { background: var(--exp-color); color: #fff; }
     .tab.active.inc-tab { background: var(--inc-color); color: #fff; }
 
-    /* Сетка категорий */
-    .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    /* Компактная сетка категорий */
+    .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
     .cat-btn {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 10px 4px; border: 2px solid transparent; border-radius: 13px;
-      background: var(--soft); color: var(--text); cursor: pointer; transition: 0.15s;
+      padding: 8px 4px; border: 1.5px solid transparent; border-radius: 11px;
+      background: var(--soft); color: var(--text); cursor: pointer; transition: 0.12s;
     }
     .cat-btn.selected { border-color: var(--accent); background: var(--accent-soft); }
-    .cat-icon { font-size: 21px; margin-bottom: 4px; }
-    .cat-name { font-size: 11px; font-weight: 600; text-align: center; line-height: 1.2; }
+    .cat-icon { font-size: 19px; margin-bottom: 3px; }
+    .cat-name { font-size: 11px; font-weight: 600; text-align: center; line-height: 1.15; }
 
     .note-input {
-      width: 100%; padding: 12px 14px; margin-bottom: 10px;
-      border: 1px solid var(--border); border-radius: 12px;
+      width: 100%; padding: 10px 12px; margin-bottom: 10px;
+      border: 1px solid var(--border); border-radius: 11px;
       background: var(--soft); color: var(--text); font-size: 14px; outline: none;
     }
     .note-input:focus { border-color: var(--accent); background: #fff; }
 
     .primary-btn {
-      width: 100%; padding: 14px; border: none; border-radius: 13px;
+      width: 100%; padding: 13px; border: none; border-radius: 12px;
       background: var(--accent);
       color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
     }
@@ -113,7 +124,104 @@
       font-size: 14px; font-weight: 600; cursor: pointer;
     }
 
-    /* Вкладка 2: Накопления (адаптивная сетка без обрезания кнопок) */
+    /* Плавающая кнопка "Готово" над клавиатурой, чтобы легко её закрывать */
+    .kb-dismiss-bar {
+      position: fixed;
+      right: 12px;
+      bottom: 84px;
+      z-index: 200;
+      display: none;
+    }
+    .kb-dismiss-bar.visible { display: block; }
+    .kb-dismiss-btn {
+      background: var(--text);
+      color: #fff;
+      border: none;
+      border-radius: 20px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+    }
+
+    /* Легкое всплывающее уведомление с галочкой (Toast) */
+    .toast-check {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: rgba(36, 48, 40, 0.92);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 300;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    }
+    .toast-check.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .toast-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #2e8555;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* Вкладка 2: История в виде табличных блоков по датам с рамками */
+    .date-group { margin-bottom: 16px; }
+    .date-divider {
+      display: flex; align-items: center; gap: 10px;
+      margin: 10px 0 8px; font-size: 12px; font-weight: 700; color: var(--hint);
+    }
+    .date-divider::after {
+      content: ""; flex: 1; height: 1px; background: var(--border);
+    }
+    .tx-table {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .tx-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+    .tx-item:last-child { border-bottom: none; }
+    .tx-item.row-exp { background: var(--exp-bg); }
+    .tx-item.row-inc { background: var(--inc-bg); }
+
+    .tx-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .tx-emoji {
+      font-size: 18px; background: #fff; width: 34px; height: 34px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 9px; border: 1px solid var(--border); flex-shrink: 0;
+    }
+    .tx-main-line { font-size: 13.5px; font-weight: 600; color: var(--text); line-height: 1.35; }
+    .tx-type-badge { font-weight: 700; }
+    .tx-type-badge.exp { color: var(--exp-color); }
+    .tx-type-badge.inc { color: var(--inc-color); }
+    .tx-note { font-size: 11.5px; color: var(--hint); margin-top: 2px; }
+    .del-btn { background: none; border: none; color: var(--hint); font-size: 14px; padding: 6px; cursor: pointer; flex-shrink: 0; }
+
+    /* Вкладка 3: Накопления */
     .goal-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
     .goal-title { font-size: 17px; font-weight: 700; word-break: break-word; }
     .goal-percent { background: var(--accent-soft); color: var(--accent-dark); padding: 4px 11px; border-radius: 20px; font-size: 13px; font-weight: 800; flex-shrink: 0; }
@@ -132,30 +240,6 @@
       font-size: 16px; outline: none; margin-bottom: 10px;
     }
     .goal-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-
-    /* Вкладка 3: История с разделителями по датам */
-    .date-group { margin-bottom: 16px; }
-    .date-divider {
-      display: flex; align-items: center; gap: 10px;
-      margin: 12px 0 8px; font-size: 12px; font-weight: 700; color: var(--hint);
-    }
-    .date-divider::after {
-      content: ""; flex: 1; height: 1px; background: var(--border);
-    }
-    .tx-item {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 11px 0; border-bottom: 1px solid var(--soft); gap: 8px;
-    }
-    .tx-item:last-child { border-bottom: none; }
-    .tx-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
-    .tx-emoji {
-      font-size: 19px; background: var(--soft); width: 38px; height: 38px;
-      display: flex; align-items: center; justify-content: center;
-      border-radius: 11px; flex-shrink: 0;
-    }
-    .tx-main-line { font-size: 13.5px; font-weight: 600; color: var(--text); line-height: 1.35; }
-    .tx-note { font-size: 12px; color: var(--hint); margin-top: 2px; }
-    .del-btn { background: none; border: none; color: var(--hint); font-size: 15px; padding: 6px; cursor: pointer; flex-shrink: 0; }
 
     /* Вкладка 4: Диаграммы */
     .chart-wrap { display: flex; flex-direction: column; align-items: center; margin: 10px 0; }
@@ -180,11 +264,24 @@
 </head>
 <body>
 
+  <!-- Всплывающая галочка сохранения -->
+  <div id="toast-check" class="toast-check">
+    <span class="toast-icon">✓</span>
+    <span id="toast-text">Сохранено</span>
+  </div>
+
+  <!-- Кнопка закрытия клавиатуры -->
+  <div id="kb-dismiss-bar" class="kb-dismiss-bar">
+    <button class="kb-dismiss-btn" type="button" onclick="hideKeyboard()">Готово ⌄</button>
+  </div>
+
   <!-- ЭКРАН 1: ОПЕРАЦИИ (ВВОД) -->
   <div id="screen-home" class="screen active">
     <div class="balance-header">
-      <div class="balance-title">Текущий баланс</div>
-      <div class="balance-amount" id="balance">0 ₽</div>
+      <div class="balance-top">
+        <span class="balance-title">Текущий баланс</span>
+        <span class="balance-amount" id="balance">0 ₽</span>
+      </div>
       <div class="stats-pill">
         <div class="stat-col"><span>Доходы</span><strong id="total-inc">+0 ₽</strong></div>
         <div class="stat-col"><span>Расходы</span><strong id="total-exp">-0 ₽</strong></div>
@@ -194,7 +291,7 @@
 
     <div class="card">
       <div class="amount-wrapper">
-        <input type="number" class="amount-input" id="amount" placeholder="0" inputmode="decimal">
+        <input type="number" class="amount-input" id="amount" placeholder="0" inputmode="decimal" enterkeyhint="done">
         <span class="currency-sign">₽</span>
       </div>
 
@@ -205,7 +302,7 @@
 
       <div class="cat-grid" id="cat-grid"></div>
 
-      <input type="text" class="note-input" id="note" placeholder="Комментарий (необязательно)">
+      <input type="text" class="note-input" id="note" placeholder="Комментарий (необязательно)" enterkeyhint="done">
       <button class="primary-btn" onclick="addTransaction()">Сохранить запись</button>
     </div>
   </div>
@@ -232,7 +329,7 @@
         <span>Накоплено: <strong id="goal-current" style="color:var(--text)">0 ₽</strong></span>
         <span>Цель: <strong id="goal-target" style="color:var(--text)">50 000 ₽</strong></span>
       </div>
-      <input type="number" class="goal-input-full" id="save-input" placeholder="Сумма, ₽" inputmode="decimal">
+      <input type="number" class="goal-input-full" id="save-input" placeholder="Сумма, ₽" inputmode="decimal" enterkeyhint="done">
       <div class="goal-btn-row">
         <button class="primary-btn" style="padding: 12px;" onclick="addSavings(1)">Пополнить</button>
         <button class="secondary-btn" onclick="addSavings(-1)">Снять</button>
@@ -241,8 +338,8 @@
 
     <div class="card">
       <div style="font-size: 15px; font-weight: 700; margin-bottom: 10px;">Параметры цели</div>
-      <input type="text" class="note-input" id="new-goal-name" placeholder="Название цели">
-      <input type="number" class="note-input" id="new-goal-target" placeholder="Целевая сумма, ₽" inputmode="decimal">
+      <input type="text" class="note-input" id="new-goal-name" placeholder="Название цели" enterkeyhint="done">
+      <input type="number" class="note-input" id="new-goal-target" placeholder="Целевая сумма, ₽" inputmode="decimal" enterkeyhint="done">
       <button class="primary-btn" onclick="updateGoalSettings()">Сохранить цель</button>
     </div>
   </div>
@@ -303,7 +400,8 @@
 
     let currentType = 'expense';
     let selectedCat = null;
-    // Подхватываем старые записи, если пользователь уже вносил данные
+    let toastTimer = null;
+
     let transactions = JSON.parse(localStorage.getItem('calm_budget_tx') || localStorage.getItem('pink_budget_tx') || '[]');
     let customCats = JSON.parse(localStorage.getItem('calm_custom_cats') || localStorage.getItem('pink_custom_cats') || '{"expense":[],"income":[]}');
     let goalData = JSON.parse(localStorage.getItem('calm_goal') || localStorage.getItem('pink_goal') || '{"name":"Моя цель","target":50000,"saved":0}');
@@ -332,21 +430,62 @@
       ]
     };
 
-    // Контрастная палитра для диаграммы (максимально различимые оттенки)
     const chartColors = [
-      '#2563eb', // Синий
-      '#ea580c', // Оранжевый
-      '#16a34a', // Изумрудный
-      '#9333ea', // Фиолетовый
-      '#e11d48', // Малиново-красный
-      '#eab308', // Желтый
-      '#0891b2', // Бирюзовый
-      '#4f46e5', // Индиго
-      '#65a30d', // Лаймовый
-      '#be185d'  // Бордовый
+      '#2563eb', '#ea580c', '#16a34a', '#9333ea', '#e11d48',
+      '#eab308', '#0891b2', '#4f46e5', '#65a30d', '#be185d'
     ];
 
+    /* Управление клавиатурой на iPhone */
+    function hideKeyboard() {
+      if (document.activeElement && document.activeElement.blur) {
+        document.activeElement.blur();
+      }
+      document.getElementById('kb-dismiss-bar').classList.remove('visible');
+    }
+
+    document.addEventListener('focusin', (e) => {
+      if (e.target.tagName === 'INPUT') {
+        document.getElementById('kb-dismiss-bar').classList.add('visible');
+      }
+    });
+
+    document.addEventListener('focusout', () => {
+      setTimeout(() => {
+        if (!document.activeElement || document.activeElement.tagName !== 'INPUT') {
+          document.getElementById('kb-dismiss-bar').classList.remove('visible');
+        }
+      }, 120);
+    });
+
+    /* Скрытие клавиатуры по нажатию Enter и тапу мимо полей ввода */
+    document.querySelectorAll('input').forEach(inp => {
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          hideKeyboard();
+        }
+      });
+    });
+
+    document.addEventListener('touchstart', (e) => {
+      if (e.target.tagName !== 'INPUT' && !e.target.closest('.kb-dismiss-bar')) {
+        hideKeyboard();
+      }
+    }, { passive: true });
+
+    /* Легкое уведомление с галочкой вместо окна на весь экран */
+    function showToast(text) {
+      const toast = document.getElementById('toast-check');
+      document.getElementById('toast-text').textContent = text;
+      toast.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 1400);
+    }
+
     function switchScreen(name, btn) {
+      hideKeyboard();
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       document.getElementById('screen-' + name).classList.add('active');
@@ -361,6 +500,7 @@
     }
 
     function setType(type) {
+      hideKeyboard();
       currentType = type;
       document.getElementById('btn-exp').classList.toggle('active', type === 'expense');
       document.getElementById('btn-inc').classList.toggle('active', type === 'income');
@@ -386,12 +526,14 @@
     }
 
     function selectCat(idx) {
+      hideKeyboard();
       selectedCat = getCategories(currentType)[idx];
       if (tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
       renderCategories();
     }
 
     function addCustomCat() {
+      hideKeyboard();
       const name = prompt('Название новой категории:');
       if (!name || !name.trim()) return;
       const newCat = { name: name.trim(), icon: '🏷️' };
@@ -407,11 +549,13 @@
     }
 
     function addTransaction() {
+      hideKeyboard();
       const amount = parseFloat(document.getElementById('amount').value);
       const note = document.getElementById('note').value.trim();
 
       if (!amount || amount <= 0) {
-        tg.showAlert('Введите сумму');
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+        showToast('Введите сумму');
         return;
       }
 
@@ -431,7 +575,7 @@
       document.getElementById('note').value = '';
       if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
       updateSummary();
-      tg.showAlert('Запись сохранена');
+      showToast('Запись добавлена');
     }
 
     function deleteTransaction(id) {
@@ -439,9 +583,10 @@
       localStorage.setItem('calm_budget_tx', JSON.stringify(transactions));
       updateSummary();
       renderHistory();
+      showToast('Удалено');
     }
 
-    /* Вкладка Истории с разделителями по датам */
+    /* Вкладка Истории: табличные рамки вплотную, цветные строки для доходов и расходов */
     function renderHistory() {
       const container = document.getElementById('history-container');
       container.innerHTML = '';
@@ -451,7 +596,6 @@
         return;
       }
 
-      // Группировка по дате
       const groups = {};
       transactions.forEach(t => {
         const dateKey = t.date || formatDateFull(t.id);
@@ -468,26 +612,33 @@
         divider.textContent = dateStr;
         groupDiv.appendChild(divider);
 
+        const tableBox = document.createElement('div');
+        tableBox.className = 'tx-table';
+
         items.forEach(t => {
-          const typeWord = t.type === 'income' ? 'Доход' : 'Расход';
-          const amountColor = t.type === 'income' ? 'var(--inc-color)' : 'var(--exp-color)';
+          const isInc = t.type === 'income';
+          const typeWord = isInc ? 'Доход' : 'Расход';
+          const rowClass = isInc ? 'row-inc' : 'row-exp';
+          const badgeClass = isInc ? 'inc' : 'exp';
+
           const row = document.createElement('div');
-          row.className = 'tx-item';
+          row.className = `tx-item ${rowClass}`;
           row.innerHTML = `
             <div class="tx-left">
               <div class="tx-emoji">${t.icon || '💰'}</div>
               <div>
                 <div class="tx-main-line">
-                  ${typeWord} - ${t.category} - <span style="color:${amountColor}; font-weight:700;">${t.amount.toLocaleString('ru-RU')} ₽</span>
+                  <span class="tx-type-badge ${badgeClass}">${typeWord}</span> - ${t.category} - <span class="tx-type-badge ${badgeClass}">${t.amount.toLocaleString('ru-RU')} ₽</span>
                 </div>
                 ${t.note ? `<div class="tx-note">${t.note}</div>` : ''}
               </div>
             </div>
             <button class="del-btn" onclick="deleteTransaction(${t.id})">✕</button>
           `;
-          groupDiv.appendChild(row);
+          tableBox.appendChild(row);
         });
 
+        groupDiv.appendChild(tableBox);
         container.appendChild(groupDiv);
       });
     }
@@ -504,9 +655,10 @@
     }
 
     function addSavings(sign) {
+      hideKeyboard();
       const val = parseFloat(document.getElementById('save-input').value);
       if (!val || val <= 0) {
-        tg.showAlert('Введите сумму');
+        showToast('Введите сумму');
         return;
       }
       goalData.saved = Math.max(0, goalData.saved + sign * val);
@@ -514,9 +666,11 @@
       document.getElementById('save-input').value = '';
       if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
       renderGoal();
+      showToast(sign > 0 ? 'Копилка пополнена' : 'Снято из копилки');
     }
 
     function updateGoalSettings() {
+      hideKeyboard();
       const name = document.getElementById('new-goal-name').value.trim();
       const target = parseFloat(document.getElementById('new-goal-target').value);
       if (name) goalData.name = name;
@@ -525,7 +679,7 @@
       document.getElementById('new-goal-name').value = '';
       document.getElementById('new-goal-target').value = '';
       renderGoal();
-      tg.showAlert('Цель обновлена');
+      showToast('Цель обновлена');
     }
 
     /* Диаграммы */
