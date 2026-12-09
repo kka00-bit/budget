@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Бюджет</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #fdf2f6;
+      --card: #ffffff;
+      --soft: #fce7f0;
+      --border: #f8d0e0;
+      --accent: #e15b91;
+      --accent-hover: #c9467b;
+      --text: #2a1820;
+      --muted: #8c6a78;
+      --inc: #2e9e6b;
+      --exp: #d94862;
+    }
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      margin: 0;
+      padding: 16px 16px 84px;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+
+    /* Нижняя навигация */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 8px 18px;
+      border-top: 1px solid var(--border);
+      z-index: 100;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      padding: 4px 16px;
+    }
+    .nav-btn.active {
+      color: var(--accent);
+    }
+    .nav-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* Шапка баланса */
+    .balance-card {
+      background: linear-gradient(135deg, #ec6fa0 0%, #d84b82 100%);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .balance-label {
+      font-size: 12px;
+      opacity: 0.85;
+      letter-spacing: 0.2px;
+    }
+    .balance-val {
+      font-size: 32px;
+      font-weight: 700;
+      margin: 4px 0 14px;
+      letter-spacing: -0.5px;
+    }
+    .balance-row {
+      display: flex;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 10px 14px;
+      justify-content: space-between;
+    }
+    .balance-item span {
+      display: block;
+      font-size: 11px;
+      opacity: 0.85;
+      margin-bottom: 2px;
+    }
+    .balance-item strong {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* Шаг 1: Сумма */
+    .section-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: block;
+    }
+    .amount-box {
+      position: relative;
+      margin-bottom: 14px;
+    }
+    .amount-input {
+      width: 100%;
+      padding: 14px 42px 14px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 28px;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+    }
+    .amount-input:focus {
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+    .currency {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    /* Шаг 2: Переключатель Расход / Доход */
+    .type-switch {
+      display: flex;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+    .type-btn {
+      flex: 1;
+      padding: 9px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .type-btn.active.exp {
+      background: var(--exp);
+      color: #ffffff;
+    }
+    .type-btn.active.inc {
+      background: var(--inc);
+      color: #ffffff;
+    }
+
+    /* Шаг 3: Кнопки категорий (чистый минимализм без эмодзи) */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .cat-chip {
+      padding: 11px 6px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.15s;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cat-chip.selected {
+      border-color: var(--accent);
+      background: var(--soft);
+      color: var(--accent-hover);
+      font-weight: 600;
+    }
+    .cat-chip.add-btn {
+      border-style: dashed;
+      color: var(--muted);
+    }
+
+    .note-input {
+      width: 100%;
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    .note-input:focus {
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+
+    .main-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .main-btn:active {
+      background: var(--accent-hover);
+    }
+    .soft-btn {
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--soft);
+      color: var(--accent-hover);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* История */
+    .tx-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--soft);
+    }
+    .tx-item:last-child { border-bottom: none; }
+    .tx-cat {
+      font-size: 14px;
+      font-weight: 600;
+      display: block;
+    }
+    .tx-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .tx-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .val-inc { color: var(--inc); font-weight: 600; font-size: 14px; }
+    .val-exp { color: var(--exp); font-weight: 600; font-size: 14px; }
+    .del-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 14px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    /* Накопления */
+    .goal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .goal-name {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .goal-pct {
+      background: var(--soft);
+      color: var(--accent-hover);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .track {
+      width: 100%;
+      height: 12px;
+      background: var(--soft);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 8px;
+      transition: width 0.3s ease;
+    }
+    .goal-nums {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .row-inputs {
+      display: flex;
+      gap: 8px;
+    }
+    .row-inputs input {
+      flex: 1;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+
+    /* Диаграммы */
+    .donut-wrap {
+      position: relative;
+      width: 180px;
+      height: 180px;
+      margin: 12px auto;
+    }
+    .donut-center {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+    .donut-center span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .donut-center strong {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .legend-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--soft);
+      font-size: 13px;
+    }
+    .legend-item:last-child { border-bottom: none; }
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .bar-group { margin-bottom: 12px; }
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      background: var(--soft);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ЭКРАН 1: ОПЕРАЦИИ -->
+  <div id="screen-home" class="screen active">
+    <div class="balance-card">
+      <div class="balance-label">Текущий баланс</div>
+      <div class="balance-val" id="balance">0 ₽</div>
+      <div class="balance-row">
+        <div class="balance-item">
+          <span>Доходы</span>
+          <strong id="total-inc">+0 ₽</strong>
+        </div>
+        <div class="balance-item">
+          <span>Расходы</span>
+          <strong id="total-exp">-0 ₽</strong>
+        </div>
+        <div class="balance-item">
+          <span>Накопления</span>
+          <strong id="header-saved">0 ₽</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="section-label">1. Сумма</span>
+      <div class="amount-box">
+        <input type="number" class="amount-input" id="amount" placeholder="0" inputmode="decimal">
+        <span class="currency">₽</span>
+      </div>
+
+      <span class="section-label">2. Тип операции</span>
+      <div class="type-switch">
+        <button class="type-btn active exp" id="btn-exp" onclick="setType('expense')">Расход</button>
+        <button class="type-btn inc" id="btn-inc" onclick="setType('income')">Доход</button>
+      </div>
+
+      <span class="section-label">3. Выберите категорию</span>
+      <div class="cat-grid" id="cat-grid"></div>
+
+      <input type="text" class="note-input" id="note" placeholder="Заметка (необязательно)">
+      <button class="main-btn" onclick="addTransaction()">Добавить</button>
+    </div>
+
+    <div class="card">
+      <span class="section-label">История</span>
+      <ul class="tx-list" id="tx-list"></ul>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 2: НАКОПЛЕНИЯ -->
+  <div id="screen-goals" class="screen">
+    <div class="card">
+      <div class="goal-top">
+        <div class="goal-name" id="goal-name-display">Цель накопления</div>
+        <div class="goal-pct" id="goal-percent">0%</div>
+      </div>
+      <div class="track">
+        <div class="fill" id="goal-bar" style="width: 0%"></div>
+      </div>
+      <div class="goal-nums">
+        <span>Накоплено: <strong id="goal-current" style="color:var(--text)">0 ₽</strong></span>
+        <span>Цель: <strong id="goal-target" style="color:var(--text)">50 000 ₽</strong></span>
+      </div>
+      <div class="row-inputs">
+        <input type="number" id="save-input" placeholder="Сумма, ₽" inputmode="decimal">
+        <button class="soft-btn" onclick="addSavings(1)">Пополнить</button>
+        <button class="soft-btn" style="background:var(--bg); color:var(--muted)" onclick="addSavings(-1)">Снять</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="section-label">Параметры цели</span>
+      <input type="text" class="note-input" id="new-goal-name" placeholder="Название цели">
+      <input type="number" class="note-input" id="new-goal-target" placeholder="Целевая сумма, ₽" inputmode="decimal">
+      <button class="main-btn" onclick="updateGoalSettings()">Сохранить цель</button>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 3: АНАЛИТИКА -->
+  <div id="screen-charts" class="screen">
+    <div class="card">
+      <span class="section-label">Доходы и расходы</span>
+      <div class="bar-group">
+        <div class="bar-head"><span>Доходы</span><span id="chart-inc-val" style="color:var(--inc)">0 ₽</span></div>
+        <div class="bar-track"><div class="bar-fill" id="bar-inc" style="background:var(--inc); width:0%"></div></div>
+      </div>
+      <div class="bar-group" style="margin-bottom:0">
+        <div class="bar-head"><span>Расходы</span><span id="chart-exp-val" style="color:var(--exp)">0 ₽</span></div>
+        <div class="bar-track"><div class="bar-fill" id="bar-exp" style="background:var(--exp); width:0%"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="section-label">Расходы по категориям</span>
+      <div class="donut-wrap">
+        <svg id="donut-svg" width="180" height="180" viewBox="0 0 180 180"></svg>
+        <div class="donut-center">
+          <span>Всего</span>
+          <strong id="donut-total">0 ₽</strong>
+        </div>
+      </div>
+      <div id="donut-legend"></div>
+    </div>
+  </div>
+
+  <!-- НИЖНЯЯ ПАНЕЛЬ -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchScreen('home', this)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>Операции</span>
+    </button>
+    <button class="nav-btn" onclick="switchScreen('goals', this)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+      <span>Накопления</span>
+    </button>
+    <button class="nav-btn" onclick="switchScreen('charts', this)">
+      <svg viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+      <span>Диаграммы</span>
+    </button>
+  </nav>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+    if (tg.setHeaderColor) tg.setHeaderColor('#fdf2f6');
+    if (tg.setBackgroundColor) tg.setBackgroundColor('#fdf2f6');
+
+    let currentType = 'expense';
+    let selectedCat = '';
+    let transactions = JSON.parse(localStorage.getItem('min_pink_tx') || '[]');
+    let customCats = JSON.parse(localStorage.getItem('min_pink_cats') || '{"expense":[],"income":[]}');
+    let goalData = JSON.parse(localStorage.getItem('min_pink_goal') || '{"name":"Накопления","target":50000,"saved":0}');
+
+    const baseCategories = {
+      expense: [
+        'Еда', 'Продукты', 'Коммуналка',
+        'Каршеринг', 'Такси', 'Развлечения',
+        'Уход', 'Одежда', 'Здоровье',
+        'Подписки', 'Подарки', 'Другое'
+      ],
+      income: [
+        'Зарплата', 'Подработка', 'Переводы',
+        'Кэшбэк', 'Подарки', 'Другое'
+      ]
+    };
+
+    const chartColors = ['#e15b91', '#f08ab2', '#b84273', '#d94862', '#f4a2c0', '#9d4edd', '#f59e0b', '#14b8a6', '#6366f1'];
+
+    function switchScreen(name, btn) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('screen-' + name).classList.add('active');
+      btn.classList.add('active');
+      if (name === 'charts') renderCharts();
+      if (name === 'goals') renderGoal();
+    }
+
+    function getCategories(type) {
+      return [...baseCategories[type], ...customCats[type]];
+    }
+
+    function setType(type) {
+      currentType = type;
+      document.getElementById('btn-exp').classList.toggle('active', type === 'expense');
+      document.getElementById('btn-inc').classList.toggle('active', type === 'income');
+      const list = getCategories(type);
+      selectedCat = list[0];
+      renderCategories();
+    }
+
+    function renderCategories() {
+      const grid = document.getElementById('cat-grid');
+      const list = getCategories(currentType);
+      grid.innerHTML = list.map(cat => `
+        <button type="button" class="cat-chip ${selectedCat === cat ? 'selected' : ''}" onclick="selectCat('${cat.replace(/'/g, "\'")}')">
+          ${cat}
+        </button>
+      `).join('') + `
+        <button type="button" class="cat-chip add-btn" onclick="addCustomCat()">+ Своя</button>
+      `;
+    }
+
+    function selectCat(cat) {
+      selectedCat = cat;
+      if (tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+      renderCategories();
+    }
+
+    function addCustomCat() {
+      const name = prompt('Название категории:');
+      if (!name || !name.trim()) return;
+      const clean = name.trim();
+      if (!getCategories(currentType).includes(clean)) {
+        customCats[currentType].push(clean);
+        localStorage.setItem('min_pink_cats', JSON.stringify(customCats));
+      }
+      selectedCat = clean;
+      renderCategories();
+    }
+
+    function addTransaction() {
+      const amount = parseFloat(document.getElementById('amount').value);
+      const note = document.getElementById('note').value.trim();
+
+      if (!amount || amount <= 0) {
+        tg.showAlert('Введите сумму');
+        return;
+      }
+
+      transactions.unshift({
+        id: Date.now(),
+        type: currentType,
+        amount,
+        category: selectedCat,
+        note,
+        date: new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })
+      });
+
+      localStorage.setItem('min_pink_tx', JSON.stringify(transactions));
+      document.getElementById('amount').value = '';
+      document.getElementById('note').value = '';
+      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+      render();
+    }
+
+    function deleteTransaction(id) {
+      transactions = transactions.filter(t => t.id !== id);
+      localStorage.setItem('min_pink_tx', JSON.stringify(transactions));
+      render();
+    }
+
+    function renderGoal() {
+      const pct = goalData.target > 0 ? Math.min(100, Math.round((goalData.saved / goalData.target) * 100)) : 0;
+      document.getElementById('goal-name-display').textContent = goalData.name;
+      document.getElementById('goal-percent').textContent = pct + '%';
+      document.getElementById('goal-bar').style.width = pct + '%';
+      document.getElementById('goal-current').textContent = goalData.saved.toLocaleString('ru-RU') + ' ₽';
+      document.getElementById('goal-target').textContent = goalData.target.toLocaleString('ru-RU') + ' ₽';
+      document.getElementById('header-saved').textContent = goalData.saved.toLocaleString('ru-RU') + ' ₽';
+    }
+
+    function addSavings(sign) {
+      const val = parseFloat(document.getElementById('save-input').value);
+      if (!val || val <= 0) {
+        tg.showAlert('Введите сумму');
+        return;
+      }
+      goalData.saved = Math.max(0, goalData.saved + sign * val);
+      localStorage.setItem('min_pink_goal', JSON.stringify(goalData));
+      document.getElementById('save-input').value = '';
+      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+      renderGoal();
+    }
+
+    function updateGoalSettings() {
+      const name = document.getElementById('new-goal-name').value.trim();
+      const target = parseFloat(document.getElementById('new-goal-target').value);
+      if (name) goalData.name = name;
+      if (target && target > 0) goalData.target = target;
+      localStorage.setItem('min_pink_goal', JSON.stringify(goalData));
+      document.getElementById('new-goal-name').value = '';
+      document.getElementById('new-goal-target').value = '';
+      renderGoal();
+      tg.showAlert('Цель сохранена');
+    }
+
+    function renderCharts() {
+      let inc = 0, exp = 0;
+      const catTotals = {};
+
+      transactions.forEach(t => {
+        if (t.type === 'income') {
+          inc += t.amount;
+        } else {
+          exp += t.amount;
+          catTotals[t.category] = (catTotals[t.category] || 0) + t.amount;
+        }
+      });
+
+      const maxVal = Math.max(inc, exp, 1);
+      document.getElementById('chart-inc-val').textContent = inc.toLocaleString('ru-RU') + ' ₽';
+      document.getElementById('chart-exp-val').textContent = exp.toLocaleString('ru-RU') + ' ₽';
+      document.getElementById('bar-inc').style.width = (inc / maxVal * 100) + '%';
+      document.getElementById('bar-exp').style.width = (exp / maxVal * 100) + '%';
+      document.getElementById('donut-total').textContent = exp.toLocaleString('ru-RU') + ' ₽';
+
+      const svg = document.getElementById('donut-svg');
+      const legend = document.getElementById('donut-legend');
+      svg.innerHTML = '';
+      legend.innerHTML = '';
+
+      const entries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+      if (entries.length === 0) {
+        svg.innerHTML = '<circle cx="90" cy="90" r="66" fill="none" stroke="#fce7f0" stroke-width="20"/>';
+        legend.innerHTML = '<div style="text-align:center; color:var(--muted); font-size:13px; padding:10px 0;">Нет данных о расходах</div>';
+        return;
+      }
+
+      const radius = 66;
+      const circumference = 2 * Math.PI * radius;
+      let offset = 0;
+
+      entries.forEach(([cat, val], idx) => {
+        const color = chartColors[idx % chartColors.length];
+        const fraction = val / exp;
+        const dash = fraction * circumference;
+        const pct = Math.round(fraction * 100);
+
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', '90');
+        circle.setAttribute('cy', '90');
+        circle.setAttribute('r', radius);
+        circle.setAttribute('fill', 'none');
+        circle.setAttribute('stroke', color);
+        circle.setAttribute('stroke-width', '20');
+        circle.setAttribute('stroke-dasharray', `${dash} ${circumference}`);
+        circle.setAttribute('stroke-dashoffset', -offset);
+        circle.setAttribute('transform', 'rotate(-90 90 90)');
+        svg.appendChild(circle);
+
+        offset += dash;
+
+        legend.innerHTML += `
+          <div class="legend-item">
+            <div class="legend-left"><span class="dot" style="background:${color}"></span><span>${cat}</span></div>
+            <div><strong>${val.toLocaleString('ru-RU')} ₽</strong> <span style="color:var(--muted)">(${pct}%)</span></div>
+          </div>
+        `;
+      });
+    }
+
+    function render() {
+      let inc = 0, exp = 0;
+      const list = document.getElementById('tx-list');
+      list.innerHTML = '';
+
+      transactions.forEach(t => {
+        if (t.type === 'income') inc += t.amount;
+        else exp += t.amount;
+
+        const li = document.createElement('li');
+        li.className = 'tx-item';
+        li.innerHTML = `
+          <div>
+            <span class="tx-cat">${t.category}</span>
+            <span class="tx-meta">${t.date}${t.note ? ' · ' + t.note : ''}</span>
+          </div>
+          <div class="tx-right">
+            <span class="${t.type === 'income' ? 'val-inc' : 'val-exp'}">
+              ${t.type === 'income' ? '+' : '-'}${t.amount.toLocaleString('ru-RU')} ₽
+            </span>
+            <button class="del-btn" onclick="deleteTransaction(${t.id})">✕</button>
+          </div>
+        `;
+        list.appendChild(li);
+      });
+
+      if (transactions.length === 0) {
+        list.innerHTML = '<li style="text-align:center; color:var(--muted); font-size:13px; padding:12px 0;">Записей пока нет</li>';
+      }
+
+      document.getElementById('total-inc').textContent = `+${inc.toLocaleString('ru-RU')} ₽`;
+      document.getElementById('total-exp').textContent = `-${exp.toLocaleString('ru-RU')} ₽`;
+      document.getElementById('balance').textContent = `${(inc - exp).toLocaleString('ru-RU')} ₽`;
+      renderGoal();
+    }
+
+    setType('expense');
+    render();
+  </script>
+</body>
+</html>
