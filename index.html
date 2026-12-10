@@ -113,37 +113,41 @@
       border: 1px solid var(--border);
     }
 
-    /* Нижняя навигация: flex-элементы делят фактическую ширину WebView без переполнения */
+    /* Нижняя навигация: CSS Grid с четырьмя строго равными колонками.
+       Не используем 100vw и flex-basis: это исключает переполнение на iOS WebView. */
+    html, body { max-width: 100%; overflow-x: clip !important; }
     nav.bottom-nav {
       position: fixed !important;
-      left: max(0px, env(safe-area-inset-left, 0px)) !important;
-      right: max(0px, env(safe-area-inset-right, 0px)) !important;
+      inset-inline: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
       bottom: 0 !important;
       width: auto !important;
       min-width: 0 !important;
-      max-width: none !important;
+      max-width: 100% !important;
       margin: 0 !important;
-      padding: 6px 6px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
-      display: flex !important;
-      flex-flow: row nowrap !important;
-      gap: 3px !important;
+      padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)) !important;
+      display: grid !important;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      column-gap: 0 !important;
       overflow: hidden !important;
       box-sizing: border-box !important;
       background: rgba(255,255,255,.98);
       backdrop-filter: blur(10px);
       border-top: 1px solid var(--border);
       z-index: 100;
-      contain: inline-size;
     }
     nav.bottom-nav > .nav-btn {
       display: flex !important;
-      flex: 1 1 0% !important;
-      width: 0 !important;
+      flex: none !important;
+      width: 100% !important;
       min-width: 0 !important;
-      max-width: 25% !important;
+      max-width: 100% !important;
       margin: 0 !important;
-      padding: 5px 1px !important;
+      padding: 5px 0 !important;
       transform: none !important;
+      position: static !important;
+      justify-self: stretch !important;
       flex-direction: column;
       align-items: center;
       justify-content: center;
@@ -158,8 +162,8 @@
       cursor: pointer;
       box-sizing: border-box !important;
     }
-    nav.bottom-nav > .nav-btn span { min-width: 0; max-width: 100%; }
-    .nav-btn span:last-child { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+    nav.bottom-nav > .nav-btn span { display:block; min-width:0; width:100%; max-width:100%; text-align:center; }
+    .nav-btn span:last-child { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
     .nav-btn.active { background:var(--accent-soft); color:var(--accent-dark); font-weight:700; box-shadow:inset 0 0 0 1.5px var(--accent); }
     .nav-icon { font-size:16px; line-height:1.1; }
     body.kb-open nav.bottom-nav { display:none !important; }
@@ -256,6 +260,14 @@
       min-width: 0;
     }
     .cat-btn.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .cat-btn { position:relative; }
+    .cat-edit-btn {
+      position:absolute; top:3px; right:4px; width:19px; height:19px;
+      display:flex; align-items:center; justify-content:center; padding:0;
+      border:0; border-radius:50%; background:var(--card); color:var(--hint);
+      font-size:11px; line-height:1; box-shadow:0 1px 3px rgba(0,0,0,.12);
+      z-index:2;
+    }
     .cat-icon { font-size: 17px; margin-bottom: 2px; line-height: 1.05; }
     .cat-name {
       font-size: 10.5px; font-weight: 600; text-align: center; line-height: 1.15;
@@ -968,8 +980,10 @@
     function renderCategories() {
       const grid = document.getElementById('cat-grid');
       const list = getCategories(currentType);
+      const baseCount = baseCategories[currentType].length;
       grid.innerHTML = list.map((cat, idx) => `
         <button type="button" class="cat-btn ${selectedCat && selectedCat.name === cat.name ? 'selected' : ''}" onclick="selectCat(${idx})">
+          ${idx >= baseCount ? `<span class="cat-edit-btn" role="button" aria-label="Изменить эмодзи" onclick="event.stopPropagation(); editCustomCat(${idx - baseCount})">✎</span>` : ''}
           <span class="cat-icon">${cat.icon}</span>
           <span class="cat-name">${cat.name}</span>
         </button>
@@ -1001,6 +1015,19 @@
       localStorage.setItem('calm_custom_cats', JSON.stringify(customCats));
       selectedCat = newCat;
       renderCategories();
+    }
+
+    function editCustomCat(customIndex) {
+      const cat = customCats[currentType][customIndex];
+      if (!cat) return;
+      const enteredIcon = prompt(`Новый эмодзи для категории «${cat.name}»:`, cat.icon || '🏷️');
+      if (enteredIcon === null) return;
+      const icon = enteredIcon.trim() || '🏷️';
+      cat.icon = icon;
+      localStorage.setItem('calm_custom_cats', JSON.stringify(customCats));
+      if (selectedCat && selectedCat.name === cat.name) selectedCat = cat;
+      renderCategories();
+      showToast('Эмодзи обновлено');
     }
 
     function addTransaction() {
