@@ -101,7 +101,7 @@
       padding: 10px 10px calc(76px + env(safe-area-inset-bottom, 0px));
     }
     body.kb-open {
-      padding-bottom: 340px;
+      padding-bottom: 12px;
     }
 
     .card {
@@ -128,17 +128,18 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
-      padding: 6px 8px calc(10px + env(safe-area-inset-bottom, 0px));
+      gap: 2px;
+      padding-top: 6px;
+      padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
       min-width: 0;
       border-top: 1px solid var(--border);
       z-index: 100;
       box-sizing: border-box;
     }
     .nav-btn {
-      flex: 1 1 0%;
-      width: 25%;
-      max-width: 25%;
+      flex: 1 1 0;
+      width: auto;
+      max-width: none;
       background: transparent;
       border: none;
       color: var(--hint);
@@ -150,7 +151,7 @@
       justify-content: center;
       gap: 2px;
       cursor: pointer;
-      padding: 5px 2px;
+      padding: 5px 1px;
       border-radius: 999px;
       min-width: 0;
       overflow: hidden;
@@ -170,6 +171,7 @@
       box-shadow: inset 0 0 0 1.5px var(--accent);
     }
     .nav-icon { font-size: 16px; line-height: 1.1; }
+    body.kb-open .bottom-nav { display: none; }
 
     .screen { display: none; }
     .screen.active { display: block; }
@@ -258,26 +260,30 @@
     .cat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
     .cat-btn {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      min-height: 68px; padding: 9px 5px; border: 1.5px solid transparent; border-radius: 12px;
+      min-height: 58px; padding: 7px 4px; border: 1.5px solid transparent; border-radius: 11px;
       background: var(--soft); color: var(--text); cursor: pointer; transition: 0.12s;
       min-width: 0;
     }
     .cat-btn.selected { border-color: var(--accent); background: var(--accent-soft); }
-    .cat-icon { font-size: 22px; margin-bottom: 4px; line-height: 1.1; }
+    .cat-icon { font-size: 19px; margin-bottom: 3px; line-height: 1.05; }
     .cat-name {
-      font-size: 12px; font-weight: 600; text-align: center; line-height: 1.2;
+      font-size: 11px; font-weight: 600; text-align: center; line-height: 1.15;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
     }
 
     /* Выбор даты */
     .date-picker-row {
       display: grid;
-      grid-template-columns: 1fr 1fr 1.35fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr);
       gap: 5px;
+      width: 100%;
+      min-width: 0;
       margin-bottom: 8px;
     }
     .date-chip {
-      padding: 7px 4px;
+      min-width: 0;
+      width: 100%;
+      padding: 7px 2px;
       border: 1.5px solid var(--border);
       border-radius: 10px;
       background: var(--soft);
@@ -294,17 +300,22 @@
       font-weight: 700;
     }
     .date-native-input {
+      display: block;
+      min-width: 0;
+      max-width: 100%;
       width: 100%;
-      padding: 6px 4px;
+      padding: 6px 2px;
       border: 1.5px solid var(--border);
       border-radius: 10px;
       background: var(--soft);
       color: var(--text);
-      font-size: 11.5px;
+      font-size: 10.5px;
       font-weight: 600;
       text-align: center;
       outline: none;
       min-width: 0;
+      appearance: none;
+      -webkit-appearance: none;
     }
     .date-native-input.active {
       border-color: var(--accent);
@@ -318,6 +329,21 @@
       background: var(--soft); color: var(--text); font-size: 14px; outline: none;
     }
     .note-input:focus { border-color: var(--accent); background: #fff; }
+    /* На iPhone поле комментария закрепляется непосредственно над экранной клавиатурой */
+    #note.note-fixed {
+      position: fixed !important;
+      left: 12px !important;
+      right: 12px !important;
+      bottom: calc(var(--keyboard-height, 0px) + 10px + env(safe-area-inset-bottom, 0px)) !important;
+      width: auto !important;
+      max-width: none !important;
+      margin: 0 !important;
+      z-index: 500 !important;
+      box-shadow: 0 3px 18px rgba(0,0,0,.18);
+      background: var(--card) !important;
+      min-height: 46px;
+      font-size: 16px;
+    }
 
     .primary-btn {
       width: 100%; padding: 12px; border: none; border-radius: 12px;
@@ -885,11 +911,12 @@
       if (!visualViewportRef) return;
       const keyboardHeight = Math.max(
         0,
-        window.innerHeight - visualViewportRef.height - visualViewportRef.offsetTop
+        Math.round(window.innerHeight - (visualViewportRef.height + visualViewportRef.offsetTop))
       );
       document.documentElement.style.setProperty('--keyboard-height', keyboardHeight + 'px');
       if (document.activeElement === noteField) {
         noteField.classList.add('note-fixed');
+        document.body.classList.toggle('kb-open', keyboardHeight > 80);
       }
     }
 
@@ -906,6 +933,8 @@
         if (e.target === noteField) {
           noteField.classList.add('note-fixed');
           updateKeyboardPosition();
+          setTimeout(updateKeyboardPosition, 120);
+          setTimeout(updateKeyboardPosition, 350);
         } else {
           const targetEl = e.target;
           setTimeout(() => {
