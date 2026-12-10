@@ -90,7 +90,7 @@
     .screen { display: none; }
     .screen.active { display: block; }
 
-    /* Компактная шапка баланса */
+    /* Шапка баланса */
     .balance-header {
       background: linear-gradient(135deg, #6d9478 0%, #52775d 100%);
       color: #fff; border-radius: 18px; padding: 14px 16px; margin-bottom: 12px;
@@ -123,7 +123,7 @@
     .tab.active.exp-tab { background: var(--exp-color); color: #fff; }
     .tab.active.inc-tab { background: var(--inc-color); color: #fff; }
 
-    /* Компактная сетка категорий */
+    /* Сетка категорий */
     .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
     .cat-btn {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -134,26 +134,48 @@
     .cat-icon { font-size: 19px; margin-bottom: 3px; }
     .cat-name { font-size: 11px; font-weight: 600; text-align: center; line-height: 1.15; }
 
-    /* Строка выбора даты и комментария */
-    .date-row {
-      display: flex; align-items: center; gap: 6px; margin-bottom: 8px;
+    /* Выбор даты операции */
+    .date-picker-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      align-items: stretch;
     }
-    .date-quick-btn {
-      padding: 9px 10px; border: 1px solid var(--border); border-radius: 10px;
-      background: var(--soft); color: var(--text); font-size: 12px; font-weight: 600;
-      cursor: pointer; white-space: nowrap; transition: 0.15s;
+    .date-chip {
+      padding: 9px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      background: var(--soft);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.15s;
     }
-    .date-quick-btn.active {
-      background: var(--accent-soft); border-color: var(--accent); color: var(--accent-dark);
+    .date-chip.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-weight: 700;
     }
-    .date-picker-input {
-      flex: 1; min-width: 0; padding: 8px 10px;
-      border: 1px solid var(--border); border-radius: 10px;
-      background: var(--soft); color: var(--text);
-      font-size: 13px; font-weight: 600; outline: none;
-      -webkit-appearance: none; appearance: none;
+    .date-input-custom {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      background: var(--soft);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      outline: none;
     }
-    .date-picker-input:focus { border-color: var(--accent); background: #fff; }
+    .date-input-custom.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
 
     .note-input {
       width: 100%; padding: 10px 12px; margin-bottom: 10px;
@@ -230,6 +252,56 @@
       background: #2e8555;
       color: #fff;
       font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* Переключатель месяцев (Сводка за период) */
+    .month-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .month-arrow {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .month-label {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      text-transform: capitalize;
+    }
+    .period-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .period-box {
+      background: var(--soft);
+      border-radius: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+    }
+    .period-box small {
+      display: block;
+      font-size: 11px;
+      color: var(--hint);
+      margin-bottom: 3px;
+    }
+    .period-box strong {
+      font-size: 15px;
       font-weight: 800;
     }
 
@@ -369,11 +441,11 @@
 
       <div class="cat-grid" id="cat-grid"></div>
 
-      <!-- Выбор даты операции -->
-      <div class="date-row">
-        <button type="button" class="date-quick-btn active" id="btn-today" onclick="setQuickDate(0)">Сегодня</button>
-        <button type="button" class="date-quick-btn" id="btn-yesterday" onclick="setQuickDate(-1)">Вчера</button>
-        <input type="date" class="date-picker-input" id="tx-date" onchange="onCustomDateChange()">
+      <!-- Выбор даты -->
+      <div class="date-picker-row">
+        <button type="button" class="date-chip active" id="chip-today" onclick="setQuickDate('today')">Сегодня</button>
+        <button type="button" class="date-chip" id="chip-yesterday" onclick="setQuickDate('yesterday')">Вчера</button>
+        <input type="date" class="date-input-custom" id="custom-date" onchange="onCustomDateChange()">
       </div>
 
       <input type="text" class="note-input" id="note" placeholder="Комментарий (необязательно)" enterkeyhint="done">
@@ -401,10 +473,37 @@
     <div id="goals-list-container"></div>
   </div>
 
-  <!-- ЭКРАН 4: ДИАГРАММЫ -->
+  <!-- ЭКРАН 4: ОТЧЁТ И ДИАГРАММЫ ЗА МЕСЯЦ -->
   <div id="screen-charts" class="screen">
     <div class="card">
-      <div style="font-size: 15px; font-weight: 700; margin-bottom: 8px;">Доходы и расходы</div>
+      <div style="font-size: 15px; font-weight: 700; margin-bottom: 10px;">Сводка за период</div>
+      <div class="month-bar">
+        <button type="button" class="month-arrow" onclick="shiftMonth(-1)">‹</button>
+        <div class="month-label" id="report-month-label">Декабрь 2026</div>
+        <button type="button" class="month-arrow" onclick="shiftMonth(1)">›</button>
+      </div>
+      <div class="period-grid">
+        <div class="period-box">
+          <small>Доход за месяц</small>
+          <strong id="period-inc" style="color:var(--inc-color)">+0 ₽</strong>
+        </div>
+        <div class="period-box">
+          <small>Расход за месяц</small>
+          <strong id="period-exp" style="color:var(--exp-color)">-0 ₽</strong>
+        </div>
+        <div class="period-box">
+          <small>Остаток за месяц</small>
+          <strong id="period-diff">0 ₽</strong>
+        </div>
+        <div class="period-box">
+          <small>Всего в копилках</small>
+          <strong id="period-saved" style="color:var(--accent-dark)">0 ₽</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size: 15px; font-weight: 700; margin-bottom: 8px;">Соотношение доходов и расходов</div>
       <div class="bar-compare">
         <div class="bar-row">
           <div class="bar-label"><span>Доходы</span><span id="chart-inc-val" style="color:var(--inc-color)">0 ₽</span></div>
@@ -423,7 +522,7 @@
         <div class="donut-box">
           <svg width="196" height="196" viewBox="0 0 196 196" id="donut-svg"></svg>
           <div class="donut-center">
-            <small>Всего трат</small>
+            <small>Траты за месяц</small>
             <strong id="donut-total">0 ₽</strong>
           </div>
         </div>
@@ -432,7 +531,7 @@
     </div>
   </div>
 
-  <!-- НИЖНЕЕ МЕНЮ С ОВАЛЬНЫМ ВЫДЕЛЕНИЕМ -->
+  <!-- НИЖНЕЕ МЕНЮ -->
   <nav class="bottom-nav">
     <button class="nav-btn active" onclick="switchScreen('home', this)">
       <span class="nav-icon">✏️</span><span>Ввод</span>
@@ -441,10 +540,10 @@
       <span class="nav-icon">📋</span><span>История</span>
     </button>
     <button class="nav-btn" onclick="switchScreen('goals', this)">
-      <span class="nav-icon">🎯</span><span>Накопления</span>
+      <span class="nav-icon">🎯</span><span>Копилка</span>
     </button>
     <button class="nav-btn" onclick="switchScreen('charts', this)">
-      <span class="nav-icon">📊</span><span>Диаграммы</span>
+      <span class="nav-icon">📊</span><span>Отчёт</span>
     </button>
   </nav>
 
@@ -459,9 +558,25 @@
     let selectedCat = null;
     let toastTimer = null;
 
+    /* Выбранный месяц для вкладки Отчёт */
+    const initNow = new Date();
+    let reportYear = initNow.getFullYear();
+    let reportMonth = initNow.getMonth();
+
+    /* Хранение выбранной даты в формате YYYY-MM-DD */
+    function toLocalISO(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    let selectedDateISO = toLocalISO(new Date());
+
     let transactions = JSON.parse(localStorage.getItem('calm_budget_tx') || localStorage.getItem('pink_budget_tx') || '[]');
     let customCats = JSON.parse(localStorage.getItem('calm_custom_cats') || localStorage.getItem('pink_custom_cats') || '{"expense":[],"income":[]}');
 
+    /* Миграция старой одиночной цели в список целей */
     let goalsList = JSON.parse(localStorage.getItem('calm_goals_list') || 'null');
     if (!goalsList) {
       const legacyGoal = JSON.parse(localStorage.getItem('calm_goal') || localStorage.getItem('pink_goal') || 'null');
@@ -502,44 +617,50 @@
       '#eab308', '#0891b2', '#4f46e5', '#65a30d', '#be185d'
     ];
 
-    /* Работа с датами YYYY-MM-DD в локальном часовом поясе */
-    function getLocalISODate(offsetDays = 0) {
-      const d = new Date();
-      d.setDate(d.getDate() + offsetDays);
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
+    /* Управление выбором даты */
+    function initDatePicker() {
+      const inp = document.getElementById('custom-date');
+      inp.value = selectedDateISO;
     }
 
-    function isoToRussianDate(isoStr) {
-      if (!isoStr) return formatDateFull(Date.now());
-      const parts = isoStr.split('-');
-      if (parts.length !== 3) return isoStr;
-      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-      return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
-    }
-
-    function formatDateFull(ts) {
-      const d = new Date(ts);
-      return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
-    }
-
-    function setQuickDate(offsetDays) {
+    function setQuickDate(mode) {
       hideKeyboard();
-      const iso = getLocalISODate(offsetDays);
-      document.getElementById('tx-date').value = iso;
-      document.getElementById('btn-today').classList.toggle('active', offsetDays === 0);
-      document.getElementById('btn-yesterday').classList.toggle('active', offsetDays === -1);
+      const d = new Date();
+      if (mode === 'yesterday') {
+        d.setDate(d.getDate() - 1);
+      }
+      selectedDateISO = toLocalISO(d);
+      document.getElementById('custom-date').value = selectedDateISO;
+      document.getElementById('chip-today').classList.toggle('active', mode === 'today');
+      document.getElementById('chip-yesterday').classList.toggle('active', mode === 'yesterday');
+      document.getElementById('custom-date').classList.remove('active');
       if (tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
     }
 
     function onCustomDateChange() {
-      const val = document.getElementById('tx-date').value;
-      const todayIso = getLocalISODate(0);
-      const yesterdayIso = getLocalISODate(-1);
-      document.getElementById('btn-today').classList.toggle('active', val === todayIso);
-      document.getElementById('btn-yesterday').classList.toggle('active', val === yesterdayIso);
+      const val = document.getElementById('custom-date').value;
+      if (!val) return;
+      selectedDateISO = val;
+      const todayISO = toLocalISO(new Date());
+      const yest = new Date();
+      yest.setDate(yest.getDate() - 1);
+      const yestISO = toLocalISO(yest);
+
+      document.getElementById('chip-today').classList.toggle('active', val === todayISO);
+      document.getElementById('chip-yesterday').classList.toggle('active', val === yestISO);
+      document.getElementById('custom-date').classList.toggle('active', val !== todayISO && val !== yestISO);
+    }
+
+    function formatISOToHuman(isoStr) {
+      if (!isoStr || !isoStr.includes('-')) return isoStr;
+      const [y, m, d] = isoStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    function getTxISO(t) {
+      if (t.dateISO) return t.dateISO;
+      return toLocalISO(new Date(t.id));
     }
 
     /* Управление клавиатурой */
@@ -558,7 +679,7 @@
 
     document.addEventListener('focusout', () => {
       setTimeout(() => {
-        if (!document.activeElement || document.activeElement.tagName !== 'INPUT' || document.activeElement.type === 'date') {
+        if (!document.activeElement || document.activeElement.tagName !== 'INPUT') {
           document.getElementById('kb-dismiss-bar').classList.remove('visible');
         }
       }, 120);
@@ -650,7 +771,6 @@
       hideKeyboard();
       const amount = parseFloat(document.getElementById('amount').value);
       const note = document.getElementById('note').value.trim();
-      const isoDate = document.getElementById('tx-date').value || getLocalISODate(0);
 
       if (!amount || amount <= 0) {
         if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
@@ -659,6 +779,8 @@
       }
 
       const now = Date.now();
+      const chosenISO = selectedDateISO || toLocalISO(new Date());
+
       transactions.unshift({
         id: now,
         type: currentType,
@@ -666,8 +788,8 @@
         category: selectedCat.name,
         icon: selectedCat.icon,
         note,
-        isoDate: isoDate,
-        date: isoToRussianDate(isoDate)
+        dateISO: chosenISO,
+        date: formatISOToHuman(chosenISO)
       });
 
       localStorage.setItem('calm_budget_tx', JSON.stringify(transactions));
@@ -686,7 +808,7 @@
       showToast('Удалено');
     }
 
-    /* История с сортировкой по дате от новых к старым */
+    /* История с сортировкой по дате (свежие даты сверху) */
     function renderHistory() {
       const container = document.getElementById('history-container');
       container.innerHTML = '';
@@ -697,17 +819,18 @@
       }
 
       const sorted = [...transactions].sort((a, b) => {
-        const da = a.isoDate || new Date(a.id).toISOString().slice(0, 10);
-        const db = b.isoDate || new Date(b.id).toISOString().slice(0, 10);
-        if (db !== da) return db.localeCompare(da);
+        const isoA = getTxISO(a);
+        const isoB = getTxISO(b);
+        if (isoA !== isoB) return isoB.localeCompare(isoA);
         return b.id - a.id;
       });
 
       const groups = {};
       sorted.forEach(t => {
-        const dateKey = t.isoDate ? isoToRussianDate(t.isoDate) : (t.date || formatDateFull(t.id));
-        if (!groups[dateKey]) groups[dateKey] = [];
-        groups[dateKey].push(t);
+        const iso = getTxISO(t);
+        const dateLabel = formatISOToHuman(iso);
+        if (!groups[dateLabel]) groups[dateLabel] = [];
+        groups[dateLabel].push(t);
       });
 
       Object.entries(groups).forEach(([dateStr, items]) => {
@@ -850,12 +973,35 @@
       });
     }
 
-    /* Диаграммы */
+    /* Отчёт и сводка по месяцам */
+    function shiftMonth(delta) {
+      reportMonth += delta;
+      if (reportMonth < 0) {
+        reportMonth = 11;
+        reportYear -= 1;
+      } else if (reportMonth > 11) {
+        reportMonth = 0;
+        reportYear += 1;
+      }
+      if (tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+      renderCharts();
+    }
+
     function renderCharts() {
+      const monthNames = [
+        'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+        'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
+      ];
+      document.getElementById('report-month-label').textContent = `${monthNames[reportMonth]} ${reportYear}`;
+
+      const targetPrefix = `${reportYear}-${String(reportMonth + 1).padStart(2, '0')}`;
       let inc = 0, exp = 0;
       const catTotals = {};
 
       transactions.forEach(t => {
+        const iso = getTxISO(t);
+        if (!iso.startsWith(targetPrefix)) return;
+
         if (t.type === 'income') {
           inc += t.amount;
         } else {
@@ -863,6 +1009,15 @@
           catTotals[t.category] = (catTotals[t.category] || 0) + t.amount;
         }
       });
+
+      const diff = inc - exp;
+      const totalSaved = goalsList.reduce((acc, g) => acc + (g.saved || 0), 0);
+
+      document.getElementById('period-inc').textContent = `+${inc.toLocaleString('ru-RU')} ₽`;
+      document.getElementById('period-exp').textContent = `-${exp.toLocaleString('ru-RU')} ₽`;
+      document.getElementById('period-diff').textContent = `${diff >= 0 ? '+' : ''}${diff.toLocaleString('ru-RU')} ₽`;
+      document.getElementById('period-diff').style.color = diff >= 0 ? 'var(--inc-color)' : 'var(--exp-color)';
+      document.getElementById('period-saved').textContent = `${totalSaved.toLocaleString('ru-RU')} ₽`;
 
       const maxVal = Math.max(inc, exp, 1);
       document.getElementById('chart-inc-val').textContent = inc.toLocaleString('ru-RU') + ' ₽';
@@ -879,7 +1034,7 @@
       const entries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
       if (entries.length === 0) {
         svg.innerHTML = '<circle cx="98" cy="98" r="72" fill="none" stroke="#eef2ef" stroke-width="26"/>';
-        legend.innerHTML = '<div style="text-align:center;color:var(--hint);font-size:13px;">Добавьте расходы, чтобы увидеть диаграмму</div>';
+        legend.innerHTML = '<div style="text-align:center;color:var(--hint);font-size:13px;">За этот месяц расходов нет</div>';
         return;
       }
 
@@ -930,7 +1085,7 @@
       document.getElementById('header-saved').textContent = `${totalSaved.toLocaleString('ru-RU')} ₽`;
     }
 
-    setQuickDate(0);
+    initDatePicker();
     setType('expense');
     updateSummary();
   </script>
