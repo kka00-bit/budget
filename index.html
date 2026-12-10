@@ -558,29 +558,6 @@
     .bar-label { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; }
     .bar-bg { width: 100%; height: 11px; background: var(--soft); border-radius: 8px; overflow: hidden; }
     .bar-val { height: 100%; border-radius: 8px; transition: width 0.4s; }
-
-    /* Финансовый дашборд */
-    .dashboard-card { padding: 15px; }
-    .dash-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
-    .dash-title { font-size:15px; font-weight:800; }
-    .dash-month { color:var(--hint); font-size:11px; }
-    .dash-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-    .dash-tile { min-width:0; background:var(--soft); border-radius:13px; padding:11px; }
-    .dash-label { color:var(--hint); font-size:10px; margin-bottom:5px; }
-    .dash-value { font-size:17px; font-weight:800; overflow-wrap:anywhere; }
-    .dash-value.small { font-size:14px; }
-    .dash-budget { margin-top:11px; padding:12px; border:1px solid var(--border); border-radius:14px; }
-    .dash-budget-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
-    .dash-budget-title { font-size:12px; font-weight:750; }
-    .dash-edit { border:0; background:var(--accent-soft); color:var(--accent-dark); border-radius:10px; padding:7px 10px; font-size:11px; font-weight:700; }
-    .dash-progress { height:8px; background:var(--soft); border-radius:20px; overflow:hidden; margin:10px 0 7px; }
-    .dash-progress-fill { height:100%; width:0; background:var(--accent); border-radius:20px; transition:width .25s; }
-    .dash-budget-meta { display:flex; justify-content:space-between; gap:8px; color:var(--hint); font-size:10px; }
-    .daily-limit { margin-top:10px; display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--accent-soft); border-radius:12px; padding:10px 11px; }
-    .daily-limit strong { color:var(--accent-dark); font-size:17px; white-space:nowrap; }
-    .dash-empty { color:var(--hint); font-size:11px; line-height:1.4; margin-top:7px; }
-    .dash-alert { color:var(--exp-color); font-weight:700; }
-
   </style>
 </head>
 <body>
@@ -623,27 +600,6 @@
         <div class="stat-col"><span>Доходы</span><strong id="total-inc">+0 ₽</strong></div>
         <div class="stat-col"><span>Расходы</span><strong id="total-exp">-0 ₽</strong></div>
         <div class="stat-col"><span>Накоплено</span><strong id="header-saved">0 ₽</strong></div>
-      </div>
-    </div>
-
-    <div class="card dashboard-card" id="finance-dashboard">
-      <div class="dash-heading">
-        <div><div class="dash-title">Финансы за месяц</div><div class="dash-month" id="dash-month-label"></div></div>
-        <span style="font-size:20px">✨</span>
-      </div>
-      <div class="dash-grid">
-        <div class="dash-tile"><div class="dash-label">Доходы</div><div class="dash-value" id="dash-income" style="color:var(--inc-color)">0 ₽</div></div>
-        <div class="dash-tile"><div class="dash-label">Расходы</div><div class="dash-value" id="dash-expenses" style="color:var(--exp-color)">0 ₽</div></div>
-        <div class="dash-tile"><div class="dash-label">Разница за месяц</div><div class="dash-value small" id="dash-net">0 ₽</div></div>
-        <div class="dash-tile"><div class="dash-label">Отложено в цели</div><div class="dash-value small" id="dash-saved">0 ₽</div></div>
-      </div>
-      <div class="dash-budget">
-        <div class="dash-budget-top"><div class="dash-budget-title">Мой бюджет на расходы</div><button class="dash-edit" type="button" onclick="editMonthlyBudget()">Изменить</button></div>
-        <div class="dash-value" id="dash-budget-value" style="margin-top:7px">Не задан</div>
-        <div class="dash-progress"><div class="dash-progress-fill" id="dash-budget-progress"></div></div>
-        <div class="dash-budget-meta"><span id="dash-budget-spent">Потрачено: 0 ₽</span><span id="dash-budget-left">Остаток: —</span></div>
-        <div class="daily-limit"><div><div class="dash-label" style="margin:0 0 3px">Можно тратить в день</div><div id="dash-daily-caption" style="font-size:10px;color:var(--hint)">Задай месячный бюджет</div></div><strong id="dash-daily">—</strong></div>
-        <div class="dash-empty" id="dash-budget-note">Укажи комфортную сумму расходов на месяц. Приложение будет пересчитывать дневной ориентир с учётом уже совершённых покупок.</div>
       </div>
     </div>
 
@@ -843,7 +799,6 @@
     let transactions = JSON.parse(localStorage.getItem('calm_budget_tx') || localStorage.getItem('pink_budget_tx') || '[]');
     let customCats = JSON.parse(localStorage.getItem('calm_custom_cats') || localStorage.getItem('pink_custom_cats') || '{"expense":[],"income":[]}');
     let savingsLogs = JSON.parse(localStorage.getItem('calm_savings_logs') || '[]');
-    let monthlyBudget = Number(localStorage.getItem('calm_monthly_budget') || 0);
 
     let goalsList = JSON.parse(localStorage.getItem('calm_goals_list') || 'null');
     if (!goalsList) {
@@ -1422,73 +1377,6 @@
       });
     }
 
-    function editMonthlyBudget() {
-      const current = monthlyBudget ? String(monthlyBudget) : '';
-      const entered = prompt('Какую сумму ты планируешь тратить за месяц? (₽)', current);
-      if (entered === null) return;
-      const value = Number(entered.replace(/\s/g, '').replace(',', '.'));
-      if (!Number.isFinite(value) || value <= 0) {
-        showToast('Введи корректную сумму');
-        return;
-      }
-      monthlyBudget = value;
-      localStorage.setItem('calm_monthly_budget', String(monthlyBudget));
-      renderDashboard();
-      showToast('Бюджет обновлён');
-    }
-
-    function renderDashboard() {
-      const now = new Date();
-      const prefix = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
-      const monthNames = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
-      let income = 0, expenses = 0;
-      transactions.forEach(t => {
-        if (!getTxIsoDate(t).startsWith(prefix)) return;
-        if (t.type === 'income') income += Number(t.amount) || 0;
-        else expenses += Number(t.amount) || 0;
-      });
-      const savedThisMonth = savingsLogs.filter(x => x.isoDate && x.isoDate.startsWith(prefix)).reduce((sum,x) => sum + Math.max(0, Number(x.delta)||0), 0);
-      const fmt = n => `${Math.round(n).toLocaleString('ru-RU')} ₽`;
-      document.getElementById('dash-month-label').textContent = `${monthNames[now.getMonth()]} ${now.getFullYear()}`;
-      document.getElementById('dash-income').textContent = fmt(income);
-      document.getElementById('dash-expenses').textContent = fmt(expenses);
-      const net = income - expenses;
-      const netEl = document.getElementById('dash-net');
-      netEl.textContent = `${net > 0 ? '+' : ''}${fmt(net)}`;
-      netEl.style.color = net >= 0 ? 'var(--inc-color)' : 'var(--exp-color)';
-      document.getElementById('dash-saved').textContent = fmt(savedThisMonth);
-      const budgetValue = document.getElementById('dash-budget-value');
-      const spentEl = document.getElementById('dash-budget-spent');
-      const leftEl = document.getElementById('dash-budget-left');
-      const dailyEl = document.getElementById('dash-daily');
-      const caption = document.getElementById('dash-daily-caption');
-      const note = document.getElementById('dash-budget-note');
-      const progress = document.getElementById('dash-budget-progress');
-      if (monthlyBudget > 0) {
-        const left = monthlyBudget - expenses;
-        const daysLeft = Math.max(1, new Date(now.getFullYear(), now.getMonth()+1, 0).getDate() - now.getDate() + 1);
-        const daily = Math.max(0, left) / daysLeft;
-        budgetValue.textContent = fmt(monthlyBudget);
-        spentEl.textContent = `Потрачено: ${fmt(expenses)}`;
-        leftEl.textContent = left >= 0 ? `Остаток: ${fmt(left)}` : `Перерасход: ${fmt(Math.abs(left))}`;
-        dailyEl.textContent = left >= 0 ? fmt(daily) : '0 ₽';
-        caption.textContent = `На ${daysLeft} ${daysLeft === 1 ? 'день' : 'дней'} до конца месяца`;
-        progress.style.width = `${Math.min(100, expenses / monthlyBudget * 100)}%`;
-        progress.style.background = expenses > monthlyBudget ? 'var(--exp-color)' : 'var(--accent)';
-        note.textContent = left < 0 ? 'Месячный бюджет превышен. Можно изменить лимит или скорректировать расходы.' : 'Дневной ориентир автоматически пересчитывается после каждой новой операции.';
-        note.classList.toggle('dash-alert', left < 0);
-      } else {
-        budgetValue.textContent = 'Не задан';
-        spentEl.textContent = `Потрачено: ${fmt(expenses)}`;
-        leftEl.textContent = 'Остаток: —';
-        dailyEl.textContent = '—';
-        caption.textContent = 'Задай месячный бюджет';
-        progress.style.width = '0%';
-        note.textContent = 'Укажи комфортную сумму расходов на месяц. Приложение будет пересчитывать дневной ориентир с учётом уже совершённых покупок.';
-        note.classList.remove('dash-alert');
-      }
-    }
-
     function updateSummary() {
       let inc = 0, exp = 0;
       transactions.forEach(t => {
@@ -1501,7 +1389,6 @@
       document.getElementById('total-exp').textContent = `-${exp.toLocaleString('ru-RU')} ₽`;
       document.getElementById('balance').textContent = `${(inc - exp).toLocaleString('ru-RU')} ₽`;
       document.getElementById('header-saved').textContent = `${totalSaved.toLocaleString('ru-RU')} ₽`;
-      renderDashboard();
     }
 
     setQuickDate(0);
