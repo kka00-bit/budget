@@ -6,13 +6,15 @@
   <title>Мой бюджет</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    :root {
+    :root, [data-theme="sage"] {
       --bg: #f4f6f4;
       --card: #ffffff;
       --soft: #eef2ef;
       --accent: #5b8266;
       --accent-dark: #43644c;
       --accent-soft: #e3ece5;
+      --header-grad: linear-gradient(135deg, #6d9478 0%, #52775d 100%);
+      --header-shadow: rgba(82, 119, 93, 0.18);
       --text: #243028;
       --hint: #758479;
       --border: #d5dfd7;
@@ -21,46 +23,122 @@
       --exp-color: #c24646;
       --exp-bg: #fdf1f1;
     }
+    [data-theme="pink"] {
+      --bg: #fdf5f7;
+      --card: #ffffff;
+      --soft: #f8ecef;
+      --accent: #c46d86;
+      --accent-dark: #9e4d65;
+      --accent-soft: #f5dfe6;
+      --header-grad: linear-gradient(135deg, #d6829b 0%, #b85f79 100%);
+      --header-shadow: rgba(184, 95, 121, 0.18);
+      --text: #382229;
+      --hint: #8f6f79;
+      --border: #ead5dc;
+      --inc-color: #267a4c;
+      --inc-bg: #eef8f2;
+      --exp-color: #c24646;
+      --exp-bg: #fdf1f1;
+    }
+    [data-theme="blue"] {
+      --bg: #f3f6fa;
+      --card: #ffffff;
+      --soft: #ebf0f6;
+      --accent: #557ca6;
+      --accent-dark: #3d5f85;
+      --accent-soft: #dce6f2;
+      --header-grad: linear-gradient(135deg, #6b92bd 0%, #4d739c 100%);
+      --header-shadow: rgba(77, 115, 156, 0.18);
+      --text: #202b38;
+      --hint: #6e7d8f;
+      --border: #d2dce8;
+      --inc-color: #267a4c;
+      --inc-bg: #eef8f2;
+      --exp-color: #c24646;
+      --exp-bg: #fdf1f1;
+    }
+    [data-theme="sand"] {
+      --bg: #f8f6f2;
+      --card: #ffffff;
+      --soft: #f2eee6;
+      --accent: #9c7e54;
+      --accent-dark: #7a603c;
+      --accent-soft: #ebe3d5;
+      --header-grad: linear-gradient(135deg, #b3956b 0%, #917349 100%);
+      --header-shadow: rgba(145, 115, 73, 0.18);
+      --text: #332b20;
+      --hint: #877b6a;
+      --border: #e3dcd0;
+      --inc-color: #267a4c;
+      --inc-bg: #eef8f2;
+      --exp-color: #c24646;
+      --exp-bg: #fdf1f1;
+    }
+    [data-theme="lavender"] {
+      --bg: #f6f4fa;
+      --card: #ffffff;
+      --soft: #efebf6;
+      --accent: #7a66a3;
+      --accent-dark: #5c4982;
+      --accent-soft: #e4ddf2;
+      --header-grad: linear-gradient(135deg, #917db8 0%, #715c99 100%);
+      --header-shadow: rgba(113, 92, 153, 0.18);
+      --text: #292236;
+      --hint: #7a708c;
+      --border: #dcd5e8;
+      --inc-color: #267a4c;
+      --inc-bg: #eef8f2;
+      --exp-color: #c24646;
+      --exp-bg: #fdf1f1;
+    }
+
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0; padding: 0; width: 100%; max-width: 100vw; overflow-x: hidden;
       background: var(--bg); color: var(--text);
     }
     body {
-      padding: 12px 12px calc(86px + env(safe-area-inset-bottom, 0px));
+      padding: 10px 10px calc(76px + env(safe-area-inset-bottom, 0px));
     }
-    
+    body.kb-open {
+      padding-bottom: 340px;
+    }
+
     .card {
       background: var(--card);
-      border-radius: 18px;
-      padding: 14px;
-      margin-bottom: 12px;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 10px;
       box-shadow: 0 4px 16px rgba(36, 48, 40, 0.04);
       border: 1px solid var(--border);
     }
 
-    /* Нижняя навигация: строго по ширине экрана, овальное выделение */
+    /* Нижняя навигация: жёстко в границах iPhone, овальное выделение */
     .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
-      right: 0;
       width: 100%;
       max-width: 100vw;
       background: rgba(255, 255, 255, 0.98);
       backdrop-filter: blur(10px);
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 4px;
-      padding: 7px 8px calc(12px + env(safe-area-inset-bottom, 0px));
+      padding: 6px 8px calc(10px + env(safe-area-inset-bottom, 0px));
       border-top: 1px solid var(--border);
       z-index: 100;
+      box-sizing: border-box;
     }
     .nav-btn {
+      flex: 1 1 0%;
+      width: 25%;
+      max-width: 25%;
       background: transparent;
       border: none;
       color: var(--hint);
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 600;
       display: flex;
       flex-direction: column;
@@ -68,9 +146,10 @@
       justify-content: center;
       gap: 2px;
       cursor: pointer;
-      padding: 6px 2px;
+      padding: 5px 2px;
       border-radius: 999px;
       min-width: 0;
+      overflow: hidden;
       transition: all 0.2s ease;
     }
     .nav-btn span:last-child {
@@ -78,6 +157,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
       max-width: 100%;
+      display: block;
     }
     .nav-btn.active {
       background: var(--accent-soft);
@@ -85,73 +165,123 @@
       font-weight: 700;
       box-shadow: inset 0 0 0 1.5px var(--accent);
     }
-    .nav-icon { font-size: 17px; line-height: 1.1; }
+    .nav-icon { font-size: 16px; line-height: 1.1; }
 
     .screen { display: none; }
     .screen.active { display: block; }
 
-    /* Шапка баланса */
+    /* Компактная шапка баланса с ненавязчивой кнопкой цвета */
     .balance-header {
-      background: linear-gradient(135deg, #6d9478 0%, #52775d 100%);
-      color: #fff; border-radius: 18px; padding: 14px 16px; margin-bottom: 12px;
-      box-shadow: 0 6px 20px rgba(82, 119, 93, 0.18);
+      background: var(--header-grad);
+      color: #fff; border-radius: 16px; padding: 11px 14px; margin-bottom: 10px;
+      box-shadow: 0 5px 16px var(--header-shadow);
     }
-    .balance-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
-    .balance-title { font-size: 12px; opacity: 0.9; }
-    .balance-amount { font-size: 24px; font-weight: 800; }
+    .balance-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+    .balance-left-top { display: flex; align-items: center; gap: 6px; }
+    .balance-title { font-size: 12px; opacity: 0.92; }
+    .theme-dot-btn {
+      width: 22px; height: 22px; border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff; font-size: 11px;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; padding: 0;
+    }
+    .balance-amount { font-size: 21px; font-weight: 800; }
     .stats-pill {
       display: flex; background: rgba(255, 255, 255, 0.16);
-      border-radius: 12px; padding: 8px 12px; justify-content: space-between;
+      border-radius: 10px; padding: 6px 10px; justify-content: space-between;
     }
-    .stat-col { font-size: 12px; }
-    .stat-col span { display: block; font-size: 10px; opacity: 0.85; }
+    .stat-col { font-size: 11.5px; }
+    .stat-col span { display: block; font-size: 9.5px; opacity: 0.85; }
 
-    /* Ввод суммы */
-    .amount-wrapper { position: relative; margin-bottom: 10px; }
+    /* Выпадающая палитра выбора цвета (появляется только по нажатию на кружок) */
+    .theme-popover {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 6px 10px;
+      margin-bottom: 8px;
+    }
+    .theme-popover.open { display: flex; }
+    .theme-popover-label { font-size: 11px; font-weight: 600; }
+    .theme-swatches { display: flex; gap: 8px; }
+    .swatch {
+      width: 20px; height: 20px; border-radius: 50%;
+      border: 2px solid #fff; cursor: pointer; padding: 0;
+    }
+    .swatch.active { transform: scale(1.18); box-shadow: 0 0 0 2px rgba(0,0,0,0.25); }
+
+    /* Верхняя строка: Сумма + компактная кнопка Сохранить сразу рядом */
+    .amount-action-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+      margin-bottom: 8px;
+    }
+    .amount-wrapper { position: relative; flex: 1; min-width: 0; }
     .amount-input {
-      width: 100%; padding: 11px 38px 11px 14px;
-      border: 2px solid var(--border); border-radius: 13px;
+      width: 100%; height: 46px; padding: 8px 30px 8px 12px;
+      border: 2px solid var(--border); border-radius: 12px;
       background: var(--soft); color: var(--text);
-      font-size: 24px; font-weight: 800; text-align: center; outline: none;
+      font-size: 22px; font-weight: 800; text-align: center; outline: none;
     }
     .amount-input:focus { border-color: var(--accent); background: #fff; }
-    .currency-sign { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 20px; color: var(--accent); font-weight: 700; }
+    .currency-sign { position: absolute; right: 11px; top: 50%; transform: translateY(-50%); font-size: 17px; color: var(--accent); font-weight: 700; }
+    .quick-save-btn {
+      height: 46px;
+      padding: 0 16px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
 
-    /* Переключатель */
-    .tabs { display: flex; gap: 6px; margin-bottom: 10px; background: var(--soft); padding: 4px; border-radius: 11px; }
-    .tab { flex: 1; padding: 8px; border: none; border-radius: 8px; background: transparent; color: var(--hint); font-size: 13.5px; font-weight: 700; cursor: pointer; transition: 0.15s; }
+    /* Переключатель Расход / Доход */
+    .tabs { display: flex; gap: 6px; margin-bottom: 8px; background: var(--soft); padding: 3px; border-radius: 10px; }
+    .tab { flex: 1; padding: 7px; border: none; border-radius: 8px; background: transparent; color: var(--hint); font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.15s; }
     .tab.active.exp-tab { background: var(--exp-color); color: #fff; }
     .tab.active.inc-tab { background: var(--inc-color); color: #fff; }
 
-    /* Сетка категорий */
-    .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    /* Компактная сетка категорий в 4 колонки, чтобы всё помещалось без скролла */
+    .cat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-bottom: 8px; }
     .cat-btn {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 8px 4px; border: 1.5px solid transparent; border-radius: 11px;
+      padding: 6px 2px; border: 1.5px solid transparent; border-radius: 10px;
       background: var(--soft); color: var(--text); cursor: pointer; transition: 0.12s;
+      min-width: 0;
     }
     .cat-btn.selected { border-color: var(--accent); background: var(--accent-soft); }
-    .cat-icon { font-size: 19px; margin-bottom: 3px; }
-    .cat-name { font-size: 11px; font-weight: 600; text-align: center; line-height: 1.15; }
+    .cat-icon { font-size: 17px; margin-bottom: 2px; line-height: 1.1; }
+    .cat-name {
+      font-size: 10px; font-weight: 600; text-align: center; line-height: 1.1;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+    }
 
-    /* Выбор даты операции */
+    /* Выбор даты */
     .date-picker-row {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 10px;
-      align-items: stretch;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.35fr;
+      gap: 5px;
+      margin-bottom: 8px;
     }
     .date-chip {
-      padding: 9px 10px;
+      padding: 7px 4px;
       border: 1.5px solid var(--border);
-      border-radius: 11px;
+      border-radius: 10px;
       background: var(--soft);
       color: var(--text);
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
-      white-space: nowrap;
-      transition: 0.15s;
+      text-align: center;
     }
     .date-chip.active {
       border-color: var(--accent);
@@ -159,48 +289,44 @@
       color: var(--accent-dark);
       font-weight: 700;
     }
-    .date-input-custom {
-      flex: 1;
-      min-width: 0;
-      padding: 8px 10px;
+    .date-native-input {
+      width: 100%;
+      padding: 6px 4px;
       border: 1.5px solid var(--border);
-      border-radius: 11px;
+      border-radius: 10px;
       background: var(--soft);
       color: var(--text);
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 600;
+      text-align: center;
       outline: none;
+      min-width: 0;
     }
-    .date-input-custom.active {
+    .date-native-input.active {
       border-color: var(--accent);
       background: var(--accent-soft);
       color: var(--accent-dark);
     }
 
     .note-input {
-      width: 100%; padding: 10px 12px; margin-bottom: 10px;
-      border: 1px solid var(--border); border-radius: 11px;
+      width: 100%; padding: 9px 12px; margin-bottom: 0;
+      border: 1px solid var(--border); border-radius: 10px;
       background: var(--soft); color: var(--text); font-size: 14px; outline: none;
     }
     .note-input:focus { border-color: var(--accent); background: #fff; }
 
     .primary-btn {
-      width: 100%; padding: 13px; border: none; border-radius: 12px;
+      width: 100%; padding: 12px; border: none; border-radius: 12px;
       background: var(--accent);
-      color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
-    }
-    .secondary-btn {
-      padding: 11px 14px; border: 1px solid var(--border); border-radius: 12px;
-      background: var(--soft); color: var(--text);
-      font-size: 14px; font-weight: 600; cursor: pointer;
+      color: #fff; font-size: 14.5px; font-weight: 700; cursor: pointer;
     }
 
     /* Плавающая кнопка "Готово" над клавиатурой */
     .kb-dismiss-bar {
       position: fixed;
-      right: 12px;
-      bottom: calc(82px + env(safe-area-inset-bottom, 0px));
-      z-index: 200;
+      right: 10px;
+      top: 10px;
+      z-index: 250;
       display: none;
     }
     .kb-dismiss-bar.visible { display: block; }
@@ -209,24 +335,24 @@
       color: #fff;
       border: none;
       border-radius: 20px;
-      padding: 8px 14px;
-      font-size: 13px;
+      padding: 7px 14px;
+      font-size: 12.5px;
       font-weight: 700;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
       cursor: pointer;
     }
 
     /* Легкое всплывающее уведомление с галочкой */
     .toast-check {
       position: fixed;
-      top: 18px;
+      top: 16px;
       left: 50%;
       transform: translateX(-50%) translateY(-20px);
       background: rgba(36, 48, 40, 0.92);
       color: #fff;
-      padding: 10px 18px;
+      padding: 9px 16px;
       border-radius: 999px;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 600;
       display: flex;
       align-items: center;
@@ -246,70 +372,20 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 20px;
-      height: 20px;
+      width: 19px;
+      height: 19px;
       border-radius: 50%;
       background: #2e8555;
       color: #fff;
-      font-size: 12px;
-      font-weight: 800;
-    }
-
-    /* Переключатель месяцев (Сводка за период) */
-    .month-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .month-arrow {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--soft);
-      color: var(--text);
-      font-size: 18px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-    .month-label {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text);
-      text-transform: capitalize;
-    }
-    .period-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-    .period-box {
-      background: var(--soft);
-      border-radius: 12px;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-    }
-    .period-box small {
-      display: block;
       font-size: 11px;
-      color: var(--hint);
-      margin-bottom: 3px;
-    }
-    .period-box strong {
-      font-size: 15px;
       font-weight: 800;
     }
 
     /* Вкладка 2: История */
-    .date-group { margin-bottom: 16px; }
+    .date-group { margin-bottom: 14px; }
     .date-divider {
       display: flex; align-items: center; gap: 10px;
-      margin: 10px 0 8px; font-size: 12px; font-weight: 700; color: var(--hint);
+      margin: 8px 0 6px; font-size: 12px; font-weight: 700; color: var(--hint);
     }
     .date-divider::after {
       content: ""; flex: 1; height: 1px; background: var(--border);
@@ -322,7 +398,7 @@
     }
     .tx-item {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 12px;
+      padding: 9px 10px;
       border-bottom: 1px solid var(--border);
       gap: 8px;
     }
@@ -330,74 +406,139 @@
     .tx-item.row-exp { background: var(--exp-bg); }
     .tx-item.row-inc { background: var(--inc-bg); }
 
-    .tx-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .tx-left { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
     .tx-emoji {
-      font-size: 18px; background: #fff; width: 34px; height: 34px;
+      font-size: 17px; background: #fff; width: 32px; height: 32px;
       display: flex; align-items: center; justify-content: center;
-      border-radius: 9px; border: 1px solid var(--border); flex-shrink: 0;
+      border-radius: 8px; border: 1px solid var(--border); flex-shrink: 0;
     }
-    .tx-main-line { font-size: 13.5px; font-weight: 600; color: var(--text); line-height: 1.35; }
+    .tx-main-line { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.35; }
     .tx-type-badge { font-weight: 700; }
     .tx-type-badge.exp { color: var(--exp-color); }
     .tx-type-badge.inc { color: var(--inc-color); }
-    .tx-note { font-size: 11.5px; color: var(--hint); margin-top: 2px; }
+    .tx-note { font-size: 11px; color: var(--hint); margin-top: 2px; }
     .del-btn { background: none; border: none; color: var(--hint); font-size: 14px; padding: 6px; cursor: pointer; flex-shrink: 0; }
 
-    /* Вкладка 3: Несколько целей накопления */
+    /* Вкладка 3: Цели и накопления */
     .goal-card {
       background: var(--card);
-      border-radius: 18px;
-      padding: 14px;
-      margin-bottom: 12px;
+      border-radius: 16px;
+      padding: 13px;
+      margin-bottom: 10px;
       box-shadow: 0 4px 16px rgba(36, 48, 40, 0.04);
       border: 1px solid var(--border);
     }
     .goal-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
-    .goal-title { font-size: 16px; font-weight: 700; word-break: break-word; flex: 1; }
+    .goal-title { font-size: 15.5px; font-weight: 700; word-break: break-word; flex: 1; }
     .goal-right-head { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .goal-percent { background: var(--accent-soft); color: var(--accent-dark); padding: 4px 10px; border-radius: 20px; font-size: 12.5px; font-weight: 800; }
+    .goal-percent { background: var(--accent-soft); color: var(--accent-dark); padding: 3px 9px; border-radius: 20px; font-size: 12px; font-weight: 800; }
     .goal-del-btn { background: none; border: none; color: var(--hint); font-size: 14px; padding: 4px 6px; cursor: pointer; }
     .progress-track {
-      width: 100%; height: 12px; background: var(--soft);
-      border-radius: 10px; overflow: hidden; margin: 8px 0;
+      width: 100%; height: 11px; background: var(--soft);
+      border-radius: 10px; overflow: hidden; margin: 7px 0;
     }
     .progress-fill {
       height: 100%; background: var(--accent);
       border-radius: 10px; transition: width 0.4s ease;
     }
-    .goal-numbers { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--hint); margin-bottom: 12px; flex-wrap: wrap; gap: 6px; }
+    .goal-numbers { display: flex; justify-content: space-between; font-size: 12px; color: var(--hint); margin-bottom: 10px; flex-wrap: wrap; gap: 6px; }
     .goal-action-row { display: flex; gap: 6px; align-items: stretch; }
     .goal-mini-input {
-      flex: 1; min-width: 0; padding: 10px 10px; border: 1px solid var(--border);
-      border-radius: 11px; background: var(--soft); color: var(--text);
+      flex: 1; min-width: 0; padding: 9px 10px; border: 1px solid var(--border);
+      border-radius: 10px; background: var(--soft); color: var(--text);
       font-size: 14px; outline: none;
     }
     .goal-mini-input:focus { border-color: var(--accent); background: #fff; }
     .goal-act-btn {
-      padding: 10px 12px; border: none; border-radius: 11px;
-      font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap;
+      padding: 9px 11px; border: none; border-radius: 10px;
+      font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
     .goal-act-add { background: var(--accent); color: #fff; }
     .goal-act-sub { background: var(--soft); color: var(--text); border: 1px solid var(--border); }
 
-    /* Вкладка 4: Диаграммы */
-    .chart-wrap { display: flex; flex-direction: column; align-items: center; margin: 10px 0; }
-    .donut-box { position: relative; width: 196px; height: 196px; margin: 10px auto; }
+    /* Вкладка 4: Сводка по месяцам и диаграммы */
+    .period-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .period-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--soft);
+      border-radius: 11px;
+      padding: 5px 8px;
+      margin-bottom: 10px;
+    }
+    .period-arrow {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .period-label {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      text-transform: capitalize;
+    }
+    .period-all-btn {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      color: var(--hint);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .period-all-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+    .summary-grid-4 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .sum-box {
+      background: var(--soft);
+      border-radius: 11px;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+    }
+    .sum-box-label { font-size: 11px; color: var(--hint); margin-bottom: 2px; }
+    .sum-box-val { font-size: 14.5px; font-weight: 800; }
+
+    .chart-wrap { display: flex; flex-direction: column; align-items: center; margin: 8px 0; }
+    .donut-box { position: relative; width: 186px; height: 186px; margin: 8px auto; }
     .donut-center {
       position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
       text-align: center;
     }
-    .donut-center small { display: block; font-size: 11px; color: var(--hint); }
-    .donut-center strong { font-size: 16px; color: var(--text); }
-    .legend-list { width: 100%; margin-top: 12px; }
-    .legend-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; font-size: 13px; border-bottom: 1px solid var(--soft); }
+    .donut-center small { display: block; font-size: 10.5px; color: var(--hint); }
+    .donut-center strong { font-size: 15px; color: var(--text); }
+    .legend-list { width: 100%; margin-top: 10px; }
+    .legend-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; font-size: 12.5px; border-bottom: 1px solid var(--soft); }
     .legend-left { display: flex; align-items: center; gap: 8px; }
-    .dot { width: 12px; height: 12px; border-radius: 4px; display: inline-block; flex-shrink: 0; }
+    .dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
 
-    .bar-compare { margin-top: 8px; }
-    .bar-row { margin-bottom: 12px; }
-    .bar-label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
-    .bar-bg { width: 100%; height: 12px; background: var(--soft); border-radius: 8px; overflow: hidden; }
+    .bar-compare { margin-top: 6px; }
+    .bar-row { margin-bottom: 10px; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; }
+    .bar-bg { width: 100%; height: 11px; background: var(--soft); border-radius: 8px; overflow: hidden; }
     .bar-val { height: 100%; border-radius: 8px; transition: width 0.4s; }
   </style>
 </head>
@@ -409,7 +550,7 @@
     <span id="toast-text">Сохранено</span>
   </div>
 
-  <!-- Кнопка закрытия клавиатуры -->
+  <!-- Кнопка закрытия клавиатуры сверху -->
   <div id="kb-dismiss-bar" class="kb-dismiss-bar">
     <button class="kb-dismiss-btn" type="button" onclick="hideKeyboard()">Готово ⌄</button>
   </div>
@@ -418,9 +559,25 @@
   <div id="screen-home" class="screen active">
     <div class="balance-header">
       <div class="balance-top">
-        <span class="balance-title">Текущий баланс</span>
+        <div class="balance-left-top">
+          <span class="balance-title">Текущий баланс</span>
+          <button type="button" class="theme-dot-btn" onclick="toggleThemePopover()" title="Сменить цвет">🎨</button>
+        </div>
         <span class="balance-amount" id="balance">0 ₽</span>
       </div>
+
+      <!-- Скрытая палитра цветов -->
+      <div class="theme-popover" id="theme-popover">
+        <span class="theme-popover-label">Цвет темы:</span>
+        <div class="theme-swatches">
+          <button type="button" class="swatch" data-t="sage" style="background:#5b8266" onclick="setTheme('sage')"></button>
+          <button type="button" class="swatch" data-t="pink" style="background:#c46d86" onclick="setTheme('pink')"></button>
+          <button type="button" class="swatch" data-t="blue" style="background:#557ca6" onclick="setTheme('blue')"></button>
+          <button type="button" class="swatch" data-t="sand" style="background:#9c7e54" onclick="setTheme('sand')"></button>
+          <button type="button" class="swatch" data-t="lavender" style="background:#7a66a3" onclick="setTheme('lavender')"></button>
+        </div>
+      </div>
+
       <div class="stats-pill">
         <div class="stat-col"><span>Доходы</span><strong id="total-inc">+0 ₽</strong></div>
         <div class="stat-col"><span>Расходы</span><strong id="total-exp">-0 ₽</strong></div>
@@ -429,9 +586,13 @@
     </div>
 
     <div class="card">
-      <div class="amount-wrapper">
-        <input type="number" class="amount-input" id="amount" placeholder="0" inputmode="decimal" enterkeyhint="done">
-        <span class="currency-sign">₽</span>
+      <!-- Сумма и кнопка Сохранить в одной верхней строке без пролистывания -->
+      <div class="amount-action-row">
+        <div class="amount-wrapper">
+          <input type="number" class="amount-input" id="amount" placeholder="0" inputmode="decimal" enterkeyhint="done">
+          <span class="currency-sign">₽</span>
+        </div>
+        <button type="button" class="quick-save-btn" onclick="addTransaction()">Сохранить</button>
       </div>
 
       <div class="tabs">
@@ -443,13 +604,12 @@
 
       <!-- Выбор даты -->
       <div class="date-picker-row">
-        <button type="button" class="date-chip active" id="chip-today" onclick="setQuickDate('today')">Сегодня</button>
-        <button type="button" class="date-chip" id="chip-yesterday" onclick="setQuickDate('yesterday')">Вчера</button>
-        <input type="date" class="date-input-custom" id="custom-date" onchange="onCustomDateChange()">
+        <button type="button" class="date-chip active" id="chip-today" onclick="setQuickDate(0)">Сегодня</button>
+        <button type="button" class="date-chip" id="chip-yesterday" onclick="setQuickDate(-1)">Вчера</button>
+        <input type="date" class="date-native-input" id="tx-date-input" onchange="onNativeDateChange()">
       </div>
 
       <input type="text" class="note-input" id="note" placeholder="Комментарий (необязательно)" enterkeyhint="done">
-      <button class="primary-btn" onclick="addTransaction()">Сохранить запись</button>
     </div>
   </div>
 
@@ -465,39 +625,44 @@
   <div id="screen-goals" class="screen">
     <div class="card">
       <div style="font-size: 15px; font-weight: 700; margin-bottom: 10px;">Новая цель накопления</div>
-      <input type="text" class="note-input" id="new-goal-name" placeholder="На что копим? (Отпуск, Авто, Подушка...)" enterkeyhint="done">
-      <input type="number" class="note-input" id="new-goal-target" placeholder="Целевая сумма, ₽" inputmode="decimal" enterkeyhint="done">
+      <input type="text" class="note-input" id="new-goal-name" style="margin-bottom:8px;" placeholder="На что копим? (Отпуск, Авто, Подушка...)" enterkeyhint="done">
+      <input type="number" class="note-input" id="new-goal-target" style="margin-bottom:10px;" placeholder="Целевая сумма, ₽" inputmode="decimal" enterkeyhint="done">
       <button class="primary-btn" onclick="createGoal()">Добавить цель</button>
     </div>
 
     <div id="goals-list-container"></div>
   </div>
 
-  <!-- ЭКРАН 4: ОТЧЁТ И ДИАГРАММЫ ЗА МЕСЯЦ -->
+  <!-- ЭКРАН 4: СВОДКА ЗА ПЕРИОД И ДИАГРАММЫ -->
   <div id="screen-charts" class="screen">
     <div class="card">
-      <div style="font-size: 15px; font-weight: 700; margin-bottom: 10px;">Сводка за период</div>
-      <div class="month-bar">
-        <button type="button" class="month-arrow" onclick="shiftMonth(-1)">‹</button>
-        <div class="month-label" id="report-month-label">Декабрь 2026</div>
-        <button type="button" class="month-arrow" onclick="shiftMonth(1)">›</button>
+      <div class="period-header">
+        <div style="font-size: 15px; font-weight: 700;">Сводка за период</div>
+        <button type="button" class="period-all-btn" id="btn-all-time" onclick="toggleAllTime()">Всё время</button>
       </div>
-      <div class="period-grid">
-        <div class="period-box">
-          <small>Доход за месяц</small>
-          <strong id="period-inc" style="color:var(--inc-color)">+0 ₽</strong>
+
+      <div class="period-nav">
+        <button type="button" class="period-arrow" onclick="shiftMonth(-1)">‹</button>
+        <span class="period-label" id="period-label">Декабрь 2026</span>
+        <button type="button" class="period-arrow" onclick="shiftMonth(1)">›</button>
+      </div>
+
+      <div class="summary-grid-4">
+        <div class="sum-box">
+          <div class="sum-box-label">Доход</div>
+          <div class="sum-box-val" id="sum-inc" style="color:var(--inc-color)">+0 ₽</div>
         </div>
-        <div class="period-box">
-          <small>Расход за месяц</small>
-          <strong id="period-exp" style="color:var(--exp-color)">-0 ₽</strong>
+        <div class="sum-box">
+          <div class="sum-box-label">Расход</div>
+          <div class="sum-box-val" id="sum-exp" style="color:var(--exp-color)">-0 ₽</div>
         </div>
-        <div class="period-box">
-          <small>Остаток за месяц</small>
-          <strong id="period-diff">0 ₽</strong>
+        <div class="sum-box">
+          <div class="sum-box-label">Остаток</div>
+          <div class="sum-box-val" id="sum-rem">0 ₽</div>
         </div>
-        <div class="period-box">
-          <small>Всего в копилках</small>
-          <strong id="period-saved" style="color:var(--accent-dark)">0 ₽</strong>
+        <div class="sum-box">
+          <div class="sum-box-label">Накопления</div>
+          <div class="sum-box-val" id="sum-sav" style="color:var(--accent-dark)">0 ₽</div>
         </div>
       </div>
     </div>
@@ -520,9 +685,9 @@
       <div style="font-size: 15px; font-weight: 700; margin-bottom: 4px;">Расходы по категориям</div>
       <div class="chart-wrap">
         <div class="donut-box">
-          <svg width="196" height="196" viewBox="0 0 196 196" id="donut-svg"></svg>
+          <svg width="186" height="186" viewBox="0 0 186 186" id="donut-svg"></svg>
           <div class="donut-center">
-            <small>Траты за месяц</small>
+            <small>Всего трат</small>
             <strong id="donut-total">0 ₽</strong>
           </div>
         </div>
@@ -551,32 +716,51 @@
     const tg = window.Telegram.WebApp;
     tg.ready();
     tg.expand();
-    if (tg.setHeaderColor) tg.setHeaderColor('#f4f6f4');
-    if (tg.setBackgroundColor) tg.setBackgroundColor('#f4f6f4');
+
+    const themeBgMap = {
+      sage: '#f4f6f4',
+      pink: '#fdf5f7',
+      blue: '#f3f6fa',
+      sand: '#f8f6f2',
+      lavender: '#f6f4fa'
+    };
+
+    function applyTheme(tName) {
+      const valid = themeBgMap[tName] ? tName : 'sage';
+      document.documentElement.setAttribute('data-theme', valid);
+      localStorage.setItem('calm_theme', valid);
+      document.querySelectorAll('.swatch').forEach(s => {
+        s.classList.toggle('active', s.getAttribute('data-t') === valid);
+      });
+      if (tg.setHeaderColor) tg.setHeaderColor(themeBgMap[valid]);
+      if (tg.setBackgroundColor) tg.setBackgroundColor(themeBgMap[valid]);
+    }
+
+    function toggleThemePopover() {
+      document.getElementById('theme-popover').classList.toggle('open');
+    }
+
+    function setTheme(tName) {
+      applyTheme(tName);
+      document.getElementById('theme-popover').classList.remove('open');
+      if (tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+    }
+
+    applyTheme(localStorage.getItem('calm_theme') || 'sage');
 
     let currentType = 'expense';
     let selectedCat = null;
     let toastTimer = null;
 
-    /* Выбранный месяц для вкладки Отчёт */
-    const initNow = new Date();
-    let reportYear = initNow.getFullYear();
-    let reportMonth = initNow.getMonth();
-
-    /* Хранение выбранной даты в формате YYYY-MM-DD */
-    function toLocalISO(d) {
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
-    }
-
-    let selectedDateISO = toLocalISO(new Date());
+    const nowInit = new Date();
+    let reportYear = nowInit.getFullYear();
+    let reportMonth = nowInit.getMonth();
+    let isAllTimeReport = false;
 
     let transactions = JSON.parse(localStorage.getItem('calm_budget_tx') || localStorage.getItem('pink_budget_tx') || '[]');
     let customCats = JSON.parse(localStorage.getItem('calm_custom_cats') || localStorage.getItem('pink_custom_cats') || '{"expense":[],"income":[]}');
+    let savingsLogs = JSON.parse(localStorage.getItem('calm_savings_logs') || '[]');
 
-    /* Миграция старой одиночной цели в список целей */
     let goalsList = JSON.parse(localStorage.getItem('calm_goals_list') || 'null');
     if (!goalsList) {
       const legacyGoal = JSON.parse(localStorage.getItem('calm_goal') || localStorage.getItem('pink_goal') || 'null');
@@ -617,72 +801,76 @@
       '#eab308', '#0891b2', '#4f46e5', '#65a30d', '#be185d'
     ];
 
-    /* Управление выбором даты */
-    function initDatePicker() {
-      const inp = document.getElementById('custom-date');
-      inp.value = selectedDateISO;
+    function toIsoDate(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
     }
 
-    function setQuickDate(mode) {
-      hideKeyboard();
-      const d = new Date();
-      if (mode === 'yesterday') {
-        d.setDate(d.getDate() - 1);
-      }
-      selectedDateISO = toLocalISO(d);
-      document.getElementById('custom-date').value = selectedDateISO;
-      document.getElementById('chip-today').classList.toggle('active', mode === 'today');
-      document.getElementById('chip-yesterday').classList.toggle('active', mode === 'yesterday');
-      document.getElementById('custom-date').classList.remove('active');
-      if (tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
-    }
-
-    function onCustomDateChange() {
-      const val = document.getElementById('custom-date').value;
-      if (!val) return;
-      selectedDateISO = val;
-      const todayISO = toLocalISO(new Date());
-      const yest = new Date();
-      yest.setDate(yest.getDate() - 1);
-      const yestISO = toLocalISO(yest);
-
-      document.getElementById('chip-today').classList.toggle('active', val === todayISO);
-      document.getElementById('chip-yesterday').classList.toggle('active', val === yestISO);
-      document.getElementById('custom-date').classList.toggle('active', val !== todayISO && val !== yestISO);
-    }
-
-    function formatISOToHuman(isoStr) {
-      if (!isoStr || !isoStr.includes('-')) return isoStr;
+    function isoToRussianDate(isoStr) {
       const [y, m, d] = isoStr.split('-').map(Number);
       const dt = new Date(y, m - 1, d);
       return dt.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
     }
 
-    function getTxISO(t) {
-      if (t.dateISO) return t.dateISO;
-      return toLocalISO(new Date(t.id));
+    function getTxIsoDate(t) {
+      if (t.isoDate) return t.isoDate;
+      return toIsoDate(new Date(t.id));
     }
 
-    /* Управление клавиатурой */
+    function setQuickDate(offsetDays) {
+      hideKeyboard();
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const iso = toIsoDate(d);
+      const inp = document.getElementById('tx-date-input');
+      inp.value = iso;
+      document.getElementById('chip-today').classList.toggle('active', offsetDays === 0);
+      document.getElementById('chip-yesterday').classList.toggle('active', offsetDays === -1);
+      inp.classList.remove('active');
+    }
+
+    function onNativeDateChange() {
+      const inp = document.getElementById('tx-date-input');
+      if (!inp.value) return;
+      const todayIso = toIsoDate(new Date());
+      const yest = new Date();
+      yest.setDate(yest.getDate() - 1);
+      const yestIso = toIsoDate(yest);
+
+      document.getElementById('chip-today').classList.toggle('active', inp.value === todayIso);
+      document.getElementById('chip-yesterday').classList.toggle('active', inp.value === yestIso);
+      inp.classList.toggle('active', inp.value !== todayIso && inp.value !== yestIso);
+    }
+
+    /* Управление клавиатурой и прокрутка поля комментария в видимую зону над клавиатурой */
     function hideKeyboard() {
       if (document.activeElement && document.activeElement.blur) {
         document.activeElement.blur();
       }
+      document.body.classList.remove('kb-open');
       document.getElementById('kb-dismiss-bar').classList.remove('visible');
     }
 
     document.addEventListener('focusin', (e) => {
       if (e.target.tagName === 'INPUT' && e.target.type !== 'date') {
+        document.body.classList.add('kb-open');
         document.getElementById('kb-dismiss-bar').classList.add('visible');
+        const targetEl = e.target;
+        setTimeout(() => {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 260);
       }
     });
 
     document.addEventListener('focusout', () => {
       setTimeout(() => {
         if (!document.activeElement || document.activeElement.tagName !== 'INPUT') {
+          document.body.classList.remove('kb-open');
           document.getElementById('kb-dismiss-bar').classList.remove('visible');
         }
-      }, 120);
+      }, 140);
     });
 
     document.addEventListener('keydown', (e) => {
@@ -737,12 +925,12 @@
       const grid = document.getElementById('cat-grid');
       const list = getCategories(currentType);
       grid.innerHTML = list.map((cat, idx) => `
-        <button class="cat-btn ${selectedCat && selectedCat.name === cat.name ? 'selected' : ''}" onclick="selectCat(${idx})">
+        <button type="button" class="cat-btn ${selectedCat && selectedCat.name === cat.name ? 'selected' : ''}" onclick="selectCat(${idx})">
           <span class="cat-icon">${cat.icon}</span>
           <span class="cat-name">${cat.name}</span>
         </button>
       `).join('') + `
-        <button class="cat-btn" onclick="addCustomCat()">
+        <button type="button" class="cat-btn" onclick="addCustomCat()">
           <span class="cat-icon">➕</span>
           <span class="cat-name">Своя...</span>
         </button>
@@ -771,6 +959,7 @@
       hideKeyboard();
       const amount = parseFloat(document.getElementById('amount').value);
       const note = document.getElementById('note').value.trim();
+      const pickedIso = document.getElementById('tx-date-input').value || toIsoDate(new Date());
 
       if (!amount || amount <= 0) {
         if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
@@ -779,8 +968,6 @@
       }
 
       const now = Date.now();
-      const chosenISO = selectedDateISO || toLocalISO(new Date());
-
       transactions.unshift({
         id: now,
         type: currentType,
@@ -788,8 +975,8 @@
         category: selectedCat.name,
         icon: selectedCat.icon,
         note,
-        dateISO: chosenISO,
-        date: formatISOToHuman(chosenISO)
+        isoDate: pickedIso,
+        date: isoToRussianDate(pickedIso)
       });
 
       localStorage.setItem('calm_budget_tx', JSON.stringify(transactions));
@@ -808,7 +995,6 @@
       showToast('Удалено');
     }
 
-    /* История с сортировкой по дате (свежие даты сверху) */
     function renderHistory() {
       const container = document.getElementById('history-container');
       container.innerHTML = '';
@@ -819,18 +1005,18 @@
       }
 
       const sorted = [...transactions].sort((a, b) => {
-        const isoA = getTxISO(a);
-        const isoB = getTxISO(b);
-        if (isoA !== isoB) return isoB.localeCompare(isoA);
+        const da = getTxIsoDate(a);
+        const db = getTxIsoDate(b);
+        if (da !== db) return db.localeCompare(da);
         return b.id - a.id;
       });
 
       const groups = {};
       sorted.forEach(t => {
-        const iso = getTxISO(t);
-        const dateLabel = formatISOToHuman(iso);
-        if (!groups[dateLabel]) groups[dateLabel] = [];
-        groups[dateLabel].push(t);
+        const iso = getTxIsoDate(t);
+        const dateKey = isoToRussianDate(iso);
+        if (!groups[dateKey]) groups[dateKey] = [];
+        groups[dateKey].push(t);
       });
 
       Object.entries(groups).forEach(([dateStr, items]) => {
@@ -873,7 +1059,6 @@
       });
     }
 
-    /* Несколько целей накопления */
     function saveGoalsStorage() {
       localStorage.setItem('calm_goals_list', JSON.stringify(goalsList));
       updateSummary();
@@ -920,7 +1105,18 @@
       const goal = goalsList.find(g => g.id === id);
       if (!goal) return;
 
+      const prevSaved = goal.saved;
       goal.saved = Math.max(0, goal.saved + sign * val);
+      const actualDelta = goal.saved - prevSaved;
+
+      if (actualDelta !== 0) {
+        savingsLogs.push({
+          isoDate: toIsoDate(new Date()),
+          delta: actualDelta
+        });
+        localStorage.setItem('calm_savings_logs', JSON.stringify(savingsLogs));
+      }
+
       input.value = '';
       if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
       saveGoalsStorage();
@@ -973,9 +1169,9 @@
       });
     }
 
-    /* Отчёт и сводка по месяцам */
-    function shiftMonth(delta) {
-      reportMonth += delta;
+    function shiftMonth(step) {
+      isAllTimeReport = false;
+      reportMonth += step;
       if (reportMonth < 0) {
         reportMonth = 11;
         reportYear -= 1;
@@ -983,7 +1179,11 @@
         reportMonth = 0;
         reportYear += 1;
       }
-      if (tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+      renderCharts();
+    }
+
+    function toggleAllTime() {
+      isAllTimeReport = !isAllTimeReport;
       renderCharts();
     }
 
@@ -992,15 +1192,20 @@
         'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
         'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
       ];
-      document.getElementById('report-month-label').textContent = `${monthNames[reportMonth]} ${reportYear}`;
+
+      document.getElementById('btn-all-time').classList.toggle('active', isAllTimeReport);
+      document.getElementById('period-label').textContent = isAllTimeReport
+        ? 'За всё время'
+        : `${monthNames[reportMonth]} ${reportYear}`;
 
       const targetPrefix = `${reportYear}-${String(reportMonth + 1).padStart(2, '0')}`;
+
       let inc = 0, exp = 0;
       const catTotals = {};
 
       transactions.forEach(t => {
-        const iso = getTxISO(t);
-        if (!iso.startsWith(targetPrefix)) return;
+        const iso = getTxIsoDate(t);
+        if (!isAllTimeReport && !iso.startsWith(targetPrefix)) return;
 
         if (t.type === 'income') {
           inc += t.amount;
@@ -1010,14 +1215,22 @@
         }
       });
 
-      const diff = inc - exp;
-      const totalSaved = goalsList.reduce((acc, g) => acc + (g.saved || 0), 0);
+      let periodSaved = 0;
+      if (isAllTimeReport) {
+        periodSaved = goalsList.reduce((acc, g) => acc + (g.saved || 0), 0);
+      } else if (savingsLogs.length > 0) {
+        periodSaved = savingsLogs
+          .filter(s => s.isoDate && s.isoDate.startsWith(targetPrefix))
+          .reduce((acc, s) => acc + s.delta, 0);
+      } else {
+        periodSaved = goalsList.reduce((acc, g) => acc + (g.saved || 0), 0);
+      }
 
-      document.getElementById('period-inc').textContent = `+${inc.toLocaleString('ru-RU')} ₽`;
-      document.getElementById('period-exp').textContent = `-${exp.toLocaleString('ru-RU')} ₽`;
-      document.getElementById('period-diff').textContent = `${diff >= 0 ? '+' : ''}${diff.toLocaleString('ru-RU')} ₽`;
-      document.getElementById('period-diff').style.color = diff >= 0 ? 'var(--inc-color)' : 'var(--exp-color)';
-      document.getElementById('period-saved').textContent = `${totalSaved.toLocaleString('ru-RU')} ₽`;
+      const rem = inc - exp;
+      document.getElementById('sum-inc').textContent = `+${inc.toLocaleString('ru-RU')} ₽`;
+      document.getElementById('sum-exp').textContent = `-${exp.toLocaleString('ru-RU')} ₽`;
+      document.getElementById('sum-rem').textContent = `${rem.toLocaleString('ru-RU')} ₽`;
+      document.getElementById('sum-sav').textContent = `${periodSaved.toLocaleString('ru-RU')} ₽`;
 
       const maxVal = Math.max(inc, exp, 1);
       document.getElementById('chart-inc-val').textContent = inc.toLocaleString('ru-RU') + ' ₽';
@@ -1033,12 +1246,12 @@
 
       const entries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
       if (entries.length === 0) {
-        svg.innerHTML = '<circle cx="98" cy="98" r="72" fill="none" stroke="#eef2ef" stroke-width="26"/>';
-        legend.innerHTML = '<div style="text-align:center;color:var(--hint);font-size:13px;">За этот месяц расходов нет</div>';
+        svg.innerHTML = '<circle cx="93" cy="93" r="68" fill="none" stroke="var(--soft)" stroke-width="24"/>';
+        legend.innerHTML = '<div style="text-align:center;color:var(--hint);font-size:13px;">За этот период расходов нет</div>';
         return;
       }
 
-      const radius = 72;
+      const radius = 68;
       const circumference = 2 * Math.PI * radius;
       let offset = 0;
 
@@ -1049,15 +1262,15 @@
         const pct = Math.round(fraction * 100);
 
         const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        circle.setAttribute('cx', '98');
-        circle.setAttribute('cy', '98');
+        circle.setAttribute('cx', '93');
+        circle.setAttribute('cy', '93');
         circle.setAttribute('r', radius);
         circle.setAttribute('fill', 'none');
         circle.setAttribute('stroke', color);
-        circle.setAttribute('stroke-width', '26');
+        circle.setAttribute('stroke-width', '24');
         circle.setAttribute('stroke-dasharray', `${dash} ${circumference}`);
         circle.setAttribute('stroke-dashoffset', -offset);
-        circle.setAttribute('transform', 'rotate(-90 98 98)');
+        circle.setAttribute('transform', 'rotate(-90 93 93)');
         svg.appendChild(circle);
 
         offset += dash;
@@ -1085,7 +1298,7 @@
       document.getElementById('header-saved').textContent = `${totalSaved.toLocaleString('ru-RU')} ₽`;
     }
 
-    initDatePicker();
+    setQuickDate(0);
     setType('expense');
     updateSummary();
   </script>
