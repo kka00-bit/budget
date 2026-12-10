@@ -254,18 +254,18 @@
     .tab.active.exp-tab { background: var(--exp-color); color: #fff; }
     .tab.active.inc-tab { background: var(--inc-color); color: #fff; }
 
-    /* Компактная сетка категорий в 4 колонки, чтобы всё помещалось без скролла */
-    .cat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-bottom: 8px; }
+    /* Более крупная и удобная сетка категорий в 3 колонки */
+    .cat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
     .cat-btn {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 6px 2px; border: 1.5px solid transparent; border-radius: 10px;
+      min-height: 68px; padding: 9px 5px; border: 1.5px solid transparent; border-radius: 12px;
       background: var(--soft); color: var(--text); cursor: pointer; transition: 0.12s;
       min-width: 0;
     }
     .cat-btn.selected { border-color: var(--accent); background: var(--accent-soft); }
-    .cat-icon { font-size: 17px; margin-bottom: 2px; line-height: 1.1; }
+    .cat-icon { font-size: 22px; margin-bottom: 4px; line-height: 1.1; }
     .cat-name {
-      font-size: 10px; font-weight: 600; text-align: center; line-height: 1.1;
+      font-size: 12px; font-weight: 600; text-align: center; line-height: 1.2;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
     }
 
