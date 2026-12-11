@@ -217,8 +217,9 @@
     /* Выпадающая палитра выбора цвета (появляется только по нажатию на кружок) */
     .theme-popover {
       display: none;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction:column;
+      align-items:stretch;
+      justify-content:space-between;
       background: rgba(255, 255, 255, 0.2);
       border-radius: 10px;
       padding: 6px 10px;
@@ -553,6 +554,28 @@
     .legend-left { display: flex; align-items: center; gap: 8px; }
     .dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
 
+    .theme-settings-row { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; }
+    .holiday-toggle {
+      display:flex; align-items:center; justify-content:space-between; width:100%;
+      margin-top:7px; padding:8px 10px; border:1px solid rgba(255,255,255,.35);
+      border-radius:10px; background:rgba(255,255,255,.22); color:inherit;
+      font-size:12px; font-weight:700; cursor:pointer;
+    }
+    .holiday-toggle span:last-child { padding:3px 9px; border-radius:20px; background:rgba(255,255,255,.28); }
+    .holiday-decor { display:none; position:fixed; inset:0; pointer-events:none; z-index:20; overflow:hidden; }
+    body.holiday-on .holiday-decor { display:block; }
+    .holiday-flake { position:absolute; top:-35px; color:rgba(130,165,190,.72); font-size:20px; animation:holiday-fall linear infinite; }
+    .flake-1 { left:12%; animation-duration:11s; }
+    .flake-2 { left:42%; font-size:15px; animation-duration:14s; animation-delay:-5s; }
+    .flake-3 { left:73%; font-size:23px; animation-duration:12s; animation-delay:-8s; }
+    .flake-4 { left:91%; font-size:16px; animation-duration:16s; animation-delay:-3s; }
+    .holiday-tree, .holiday-snowman { position:absolute; bottom:calc(92px + env(safe-area-inset-bottom, 0px)); font-size:25px; opacity:.72; filter:drop-shadow(0 2px 3px rgba(0,0,0,.12)); }
+    .tree-left { left:7px; }
+    .tree-right { right:7px; }
+    .holiday-snowman { left:50%; transform:translateX(-50%); bottom:calc(91px + env(safe-area-inset-bottom, 0px)); font-size:22px; }
+    @keyframes holiday-fall { from { transform:translateY(-30px) rotate(0deg); } to { transform:translateY(110vh) rotate(260deg); } }
+    @media (prefers-reduced-motion: reduce) { .holiday-flake { animation:none; top:10%; } }
+
     .bar-compare { margin-top: 6px; }
     .bar-row { margin-bottom: 10px; }
     .bar-label { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; }
@@ -561,6 +584,17 @@
   </style>
 </head>
 <body>
+
+  <!-- Новогодний декор (включается отдельно в настройках цвета) -->
+  <div class="holiday-decor" id="holiday-decor" aria-hidden="true">
+    <span class="holiday-flake flake-1">❄</span>
+    <span class="holiday-flake flake-2">❅</span>
+    <span class="holiday-flake flake-3">❄</span>
+    <span class="holiday-flake flake-4">❅</span>
+    <span class="holiday-tree tree-left">🎄</span>
+    <span class="holiday-snowman">☃️</span>
+    <span class="holiday-tree tree-right">🎄</span>
+  </div>
 
   <!-- Всплывающая галочка сохранения -->
   <div id="toast-check" class="toast-check">
@@ -586,14 +620,19 @@
 
       <!-- Скрытая палитра цветов -->
       <div class="theme-popover" id="theme-popover">
-        <span class="theme-popover-label">Цвет темы:</span>
-        <div class="theme-swatches">
+        <div class="theme-settings-row">
+          <span class="theme-popover-label">Цвет темы:</span>
+          <div class="theme-swatches">
           <button type="button" class="swatch" data-t="sage" style="background:#5b8266" onclick="setTheme('sage')"></button>
           <button type="button" class="swatch" data-t="pink" style="background:#c46d86" onclick="setTheme('pink')"></button>
           <button type="button" class="swatch" data-t="blue" style="background:#557ca6" onclick="setTheme('blue')"></button>
           <button type="button" class="swatch" data-t="sand" style="background:#9c7e54" onclick="setTheme('sand')"></button>
           <button type="button" class="swatch" data-t="lavender" style="background:#7a66a3" onclick="setTheme('lavender')"></button>
+          </div>
         </div>
+        <button type="button" class="holiday-toggle" id="holiday-toggle" onclick="toggleHolidayTheme()">
+          <span>🎄 Новогодняя тема</span><span id="holiday-toggle-state">Выкл.</span>
+        </button>
       </div>
 
       <div class="stats-pill">
@@ -715,6 +754,20 @@
         <div class="legend-list" id="donut-legend"></div>
       </div>
     </div>
+
+    <div class="card">
+      <div style="font-size: 15px; font-weight: 700; margin-bottom: 4px;">Доходы по категориям</div>
+      <div class="chart-wrap">
+        <div class="donut-box">
+          <svg width="186" height="186" viewBox="0 0 186 186" id="income-donut-svg"></svg>
+          <div class="donut-center">
+            <small>Всего доходов</small>
+            <strong id="income-donut-total">0 ₽</strong>
+          </div>
+        </div>
+        <div class="legend-list" id="income-donut-legend"></div>
+      </div>
+    </div>
   </div>
 
   <!-- НИЖНЕЕ МЕНЮ -->
@@ -777,6 +830,19 @@
       document.getElementById('theme-popover').classList.toggle('open');
     }
 
+    function applyHolidayTheme(enabled) {
+      document.body.classList.toggle('holiday-on', !!enabled);
+      const state = document.getElementById('holiday-toggle-state');
+      if (state) state.textContent = enabled ? 'Вкл.' : 'Выкл.';
+      try { localStorage.setItem('calm_holiday_theme', enabled ? '1' : '0'); } catch (e) {}
+    }
+
+    function toggleHolidayTheme() {
+      const enabled = !document.body.classList.contains('holiday-on');
+      applyHolidayTheme(enabled);
+      if (tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+    }
+
     function setTheme(tName) {
       if (!themeBgMap[tName]) return;
       saveTheme(tName);
@@ -786,6 +852,8 @@
     }
 
     applyTheme(loadTheme());
+    try { applyHolidayTheme(localStorage.getItem('calm_holiday_theme') === '1'); }
+    catch (e) { applyHolidayTheme(false); }
 
     let currentType = 'expense';
     let selectedCat = null;
@@ -954,12 +1022,6 @@
       }
     });
 
-    document.addEventListener('touchstart', (e) => {
-      if (e.target.tagName !== 'INPUT' && !e.target.closest('.kb-dismiss-bar')) {
-        hideKeyboard();
-      }
-    }, { passive: true });
-
     function showToast(text) {
       const toast = document.getElementById('toast-check');
       document.getElementById('toast-text').textContent = text;
@@ -1049,8 +1111,9 @@
     }
 
     function addTransaction() {
-      hideKeyboard();
-      const amount = parseFloat(document.getElementById('amount').value);
+      // На iPhone сначала считываем введённое значение, затем закрываем клавиатуру.
+      const amountField = document.getElementById('amount');
+      const amount = parseFloat(String(amountField.value).replace(',', '.'));
       const note = document.getElementById('note').value.trim();
       const pickedIso = document.getElementById('tx-date-input').value || toIsoDate(new Date());
 
@@ -1060,6 +1123,7 @@
         return;
       }
 
+      hideKeyboard();
       const now = Date.now();
       transactions.unshift({
         id: now,
@@ -1295,6 +1359,7 @@
 
       let inc = 0, exp = 0;
       const catTotals = {};
+      const incomeCatTotals = {};
 
       transactions.forEach(t => {
         const iso = getTxIsoDate(t);
@@ -1302,6 +1367,7 @@
 
         if (t.type === 'income') {
           inc += t.amount;
+          incomeCatTotals[t.category] = (incomeCatTotals[t.category] || 0) + t.amount;
         } else {
           exp += t.amount;
           catTotals[t.category] = (catTotals[t.category] || 0) + t.amount;
@@ -1332,49 +1398,59 @@
       document.getElementById('bar-exp').style.width = (exp / maxVal * 100) + '%';
       document.getElementById('donut-total').textContent = exp.toLocaleString('ru-RU') + ' ₽';
 
-      const svg = document.getElementById('donut-svg');
-      const legend = document.getElementById('donut-legend');
-      svg.innerHTML = '';
-      legend.innerHTML = '';
+      function drawCategoryDonut(svgId, totalId, legendId, totals, total, emptyMessage) {
+        const svg = document.getElementById(svgId);
+        const legend = document.getElementById(legendId);
+        document.getElementById(totalId).textContent = total.toLocaleString('ru-RU') + ' ₽';
+        svg.innerHTML = '';
+        legend.innerHTML = '';
 
-      const entries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
-      if (entries.length === 0) {
-        svg.innerHTML = '<circle cx="93" cy="93" r="68" fill="none" stroke="var(--soft)" stroke-width="24"/>';
-        legend.innerHTML = '<div style="text-align:center;color:var(--hint);font-size:13px;">За этот период расходов нет</div>';
-        return;
+        const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+        if (entries.length === 0 || total <= 0) {
+          svg.innerHTML = '<circle cx="93" cy="93" r="68" fill="none" stroke="var(--soft)" stroke-width="24"/>';
+          legend.innerHTML = `<div style="text-align:center;color:var(--hint);font-size:13px;">${emptyMessage}</div>`;
+          return;
+        }
+
+        const radius = 68;
+        const circumference = 2 * Math.PI * radius;
+        let offset = 0;
+
+        entries.forEach(([cat, val], idx) => {
+          const color = chartColors[idx % chartColors.length];
+          const fraction = val / total;
+          const dash = fraction * circumference;
+          const pct = Math.round(fraction * 100);
+
+          const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          circle.setAttribute('cx', '93');
+          circle.setAttribute('cy', '93');
+          circle.setAttribute('r', radius);
+          circle.setAttribute('fill', 'none');
+          circle.setAttribute('stroke', color);
+          circle.setAttribute('stroke-width', '24');
+          circle.setAttribute('stroke-dasharray', `${dash} ${circumference}`);
+          circle.setAttribute('stroke-dashoffset', -offset);
+          circle.setAttribute('transform', 'rotate(-90 93 93)');
+          svg.appendChild(circle);
+          offset += dash;
+
+          const row = document.createElement('div');
+          row.className = 'legend-row';
+          row.innerHTML = `
+            <div class="legend-left"><span class="dot" style="background:${color}"></span><span></span></div>
+            <div><strong>${val.toLocaleString('ru-RU')} ₽</strong> <span style="color:var(--hint)">(${pct}%)</span></div>
+          `;
+          row.querySelector('.legend-left span:last-child').textContent = cat;
+          legend.appendChild(row);
+        });
       }
 
-      const radius = 68;
-      const circumference = 2 * Math.PI * radius;
-      let offset = 0;
+      drawCategoryDonut('donut-svg', 'donut-total', 'donut-legend',
+        catTotals, exp, 'За этот период расходов нет');
+      drawCategoryDonut('income-donut-svg', 'income-donut-total', 'income-donut-legend',
+        incomeCatTotals, inc, 'За этот период доходов нет');
 
-      entries.forEach(([cat, val], idx) => {
-        const color = chartColors[idx % chartColors.length];
-        const fraction = val / exp;
-        const dash = fraction * circumference;
-        const pct = Math.round(fraction * 100);
-
-        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        circle.setAttribute('cx', '93');
-        circle.setAttribute('cy', '93');
-        circle.setAttribute('r', radius);
-        circle.setAttribute('fill', 'none');
-        circle.setAttribute('stroke', color);
-        circle.setAttribute('stroke-width', '24');
-        circle.setAttribute('stroke-dasharray', `${dash} ${circumference}`);
-        circle.setAttribute('stroke-dashoffset', -offset);
-        circle.setAttribute('transform', 'rotate(-90 93 93)');
-        svg.appendChild(circle);
-
-        offset += dash;
-
-        legend.innerHTML += `
-          <div class="legend-row">
-            <div class="legend-left"><span class="dot" style="background:${color}"></span><span>${cat}</span></div>
-            <div><strong>${val.toLocaleString('ru-RU')} ₽</strong> <span style="color:var(--hint)">(${pct}%)</span></div>
-          </div>
-        `;
-      });
     }
 
     function updateSummary() {
