@@ -1685,10 +1685,42 @@ body.holiday-on #screen-home .home-savings .pig img.pig-with-hat { display:block
       document.getElementById('theme-popover').classList.toggle('open');
     }
 
+    function buildHolidayDecor() {
+      const decor = document.getElementById('holiday-decor');
+      if (!decor || decor.dataset.built === '1') return;
+      decor.innerHTML = '';
+      // More frequent, softly distributed winter details.
+      const ornaments = [
+        ['🎄','4%','10%'], ['☃️','88%','13%'], ['🎄','9%','43%'],
+        ['☃️','82%','48%'], ['🎄','3%','76%'], ['🎄','91%','82%']
+      ];
+      ornaments.forEach(([symbol,left,top]) => {
+        const el = document.createElement('span');
+        el.className = symbol === '🎄' ? 'holiday-top-tree' : 'holiday-top-snowman';
+        el.textContent = symbol; el.style.left = left; el.style.top = top;
+        decor.appendChild(el);
+      });
+      for (let i = 0; i < 28; i++) {
+        const flake = document.createElement('span');
+        flake.className = 'holiday-flake';
+        flake.textContent = i % 4 === 0 ? '❅' : '❄';
+        flake.style.left = `${(i * 37 + 7) % 97}%`;
+        flake.style.fontSize = `${12 + (i % 4) * 4}px`;
+        flake.style.animationDuration = `${9 + (i % 7) * 1.7}s`;
+        flake.style.animationDelay = `${-((i * 2.3) % 18)}s`;
+        flake.style.opacity = `${0.45 + (i % 4) * 0.12}`;
+        decor.appendChild(flake);
+      }
+      decor.dataset.built = '1';
+    }
+
     function applyHolidayTheme(enabled) {
       const isHoliday = !!enabled;
       document.body.classList.toggle('holiday-on', isHoliday);
-      // Set visibility directly as well as by CSS: older duplicate theme rules
+      buildHolidayDecor();
+      const decor = document.getElementById('holiday-decor');
+      if (decor) decor.style.setProperty('display', isHoliday ? 'block' : 'none', 'important');
+      // Set visibility directly as well as by CSS: old duplicate theme rules
       // must never leave the Santa-hat artwork visible in the regular theme.
       document.querySelectorAll('#screen-home .home-savings .pig img.pig-no-hat').forEach(img => {
         img.style.setProperty('display', isHoliday ? 'none' : 'block', 'important');
@@ -2111,6 +2143,8 @@ body.holiday-on #screen-home .home-savings .pig img.pig-with-hat { display:block
     function saveGoalsStorage() {
       localStorage.setItem('calm_goals_list', JSON.stringify(goalsList));
       updateSummary();
+      // Analytics must reflect goal edits/deletions without navigating away.
+      if (typeof renderCharts === 'function') renderCharts();
     }
 
     function createGoal() {
@@ -2177,7 +2211,16 @@ body.holiday-on #screen-home .home-savings .pig img.pig-with-hat { display:block
     }
 
     function deleteGoal(id) {
+      const goal = goalsList.find(g => g.id === id);
+      if (!goal) return;
+      const released = Math.max(0, Number(goal.saved) || 0);
       goalsList = goalsList.filter(g => g.id !== id);
+      // Deleting a funded goal releases that money back to the available balance.
+      // Record the release now so monthly analytics do not keep counting old deposits.
+      if (released > 0) {
+        savingsLogs.push({ isoDate: toIsoDate(new Date()), delta: -released });
+        localStorage.setItem('calm_savings_logs', JSON.stringify(savingsLogs));
+      }
       saveGoalsStorage();
       renderGoals();
       showToast('Цель удалена');
@@ -2549,6 +2592,67 @@ body.holiday-on .holiday-decor { display:block !important; }
 }
 @media (prefers-reduced-motion: reduce) { .holiday-flake { animation:none !important; top:12% !important; } }
 </style>
+
+<style id="latest-winter-and-summary-fixes">
+/* No full-screen photographic background: seasonal mode uses the selected theme colour. */
+body, body.holiday-on {
+  background-color: var(--bg) !important;
+  background-image: linear-gradient(145deg,
+    color-mix(in srgb, var(--accent) 20%, white),
+    color-mix(in srgb, var(--accent) 11%, var(--bg)) 52%,
+    color-mix(in srgb, var(--accent) 17%, white)) !important;
+  background-repeat: no-repeat !important;
+  background-size: cover !important;
+  background-attachment: fixed !important;
+}
+body.holiday-on #screen-home,
+body.holiday-on #screen-history,
+body.holiday-on #screen-goals,
+body.holiday-on #screen-charts { background: transparent !important; }
+/* Winter decorations are layered behind the cards; snowfall traverses the screen. */
+#holiday-decor.holiday-decor {
+  display:none; position:fixed !important; inset:0 !important; z-index:0 !important;
+  overflow:hidden !important; pointer-events:none !important;
+}
+body.holiday-on #holiday-decor.holiday-decor { display:block !important; }
+#holiday-decor .holiday-top-tree,
+#holiday-decor .holiday-top-snowman {
+  position:absolute !important; display:block !important; font-size:clamp(28px,7vw,46px) !important;
+  line-height:1 !important; opacity:.88 !important; filter:drop-shadow(0 3px 5px rgba(80,45,65,.16));
+}
+#holiday-decor .holiday-top-snowman { font-size:clamp(25px,6vw,40px) !important; }
+#holiday-decor .holiday-flake {
+  position:absolute !important; top:-35px !important; display:block !important;
+  color:rgba(255,255,255,.96) !important; text-shadow:0 1px 5px rgba(170,120,150,.25);
+  animation:budget-snow-fall linear infinite !important; will-change:transform;
+}
+@keyframes budget-snow-fall {
+  0% { transform:translate3d(0,-5vh,0) rotate(0deg); }
+  50% { transform:translate3d(18px,52vh,0) rotate(180deg); }
+  100% { transform:translate3d(-12px,112vh,0) rotate(360deg); }
+}
+#screen-home, #screen-history, #screen-goals, #screen-charts { position:relative; z-index:1; }
+nav.bottom-nav { z-index:1000 !important; }
+/* Keep the existing readable size, but remove any condensed/narrow font treatment. */
+#screen-home .home-summary-item { min-width:0 !important; gap:9px !important; }
+#screen-home .home-summary-item > div { min-width:0 !important; flex:1 1 auto !important; }
+#screen-home .home-summary-item strong {
+  display:block !important; width:100% !important; max-width:none !important;
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif !important;
+  font-stretch:normal !important; font-weight:800 !important;
+  font-size:clamp(21px,5.9vw,29px) !important;
+  letter-spacing:-.25px !important; transform:none !important;
+  font-variant-numeric:tabular-nums !important; white-space:nowrap !important;
+}
+#screen-home .home-summary-item .summary-icon { flex:0 0 34px !important; }
+@media(max-width:390px) {
+  #screen-home .home-summary { grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr) !important; gap:8px !important; padding-left:12px !important; padding-right:12px !important; }
+  #screen-home .home-summary-item { gap:7px !important; }
+  #screen-home .home-summary-item .summary-icon { width:30px !important; height:30px !important; flex-basis:30px !important; }
+  #screen-home .home-summary-item strong { font-size:clamp(19px,5.2vw,24px) !important; letter-spacing:-.15px !important; }
+}
+</style>
+
 </body>
 </html>
 
