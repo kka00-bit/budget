@@ -824,14 +824,8 @@
   background: linear-gradient(180deg,#f1dce5 0%,#f8e9ef 62%,#fff8fa 100%) !important;
   border-radius: 0 0 30px 30px !important;
 }
-#screen-home .home-hero:before {
-  content:"🎄" !important; left:4px !important; bottom:0 !important;
-  font-size:90px !important; z-index:0 !important; opacity:.95 !important;
-}
-#screen-home .home-hero:after {
-  content:"☃️     🎄" !important; right:0 !important; bottom:0 !important;
-  font-size:54px !important; z-index:0 !important; opacity:.95 !important;
-}
+#screen-home .home-hero:before,
+#screen-home .home-hero:after { content:none !important; }
 #screen-home .home-title { position:relative; z-index:2; margin-top:10px !important; font-size:25px !important; }
 #screen-home .settings-btn { z-index:3; top:22px !important; right:18px !important; }
 #screen-home .home-summary {
@@ -970,6 +964,78 @@ nav.bottom-nav > .nav-btn.add-nav .add-fab { background:var(--accent) !important
 #screen-home .home-savings .pig svg { width:68px; height:58px; display:block; }
 #screen-home .home-savings .pig { display:flex; align-items:center; justify-content:center; width:78px; }
 
+
+/* Зимний макет: праздничные иллюстрации существуют только при включённой теме */
+.pig { position:relative; }
+.pig-santa-hat { display:none; position:absolute; width:43px; height:34px; top:-9px; left:14px; z-index:2; transform:rotate(-12deg); }
+.pig-santa-hat svg { width:100%; height:100%; display:block; }
+body.holiday-on .pig-santa-hat { display:block; }
+
+#screen-home .home-hero {
+  background:linear-gradient(180deg,#f6dce8 0%,#f8e6ee 52%,#fff8fb 100%) !important;
+  min-height:202px !important;
+  border-radius:0 0 30px 30px !important;
+  overflow:hidden !important;
+}
+#screen-home .home-hero:before,
+#screen-home .home-hero:after { content:none !important; }
+
+body.holiday-on {
+  background:
+    radial-gradient(circle at 12% 8%,rgba(255,255,255,.92) 0 1px,transparent 3px),
+    radial-gradient(circle at 76% 18%,rgba(255,255,255,.85) 0 1.5px,transparent 4px),
+    radial-gradient(circle at 43% 35%,rgba(255,255,255,.8) 0 1px,transparent 3px),
+    linear-gradient(180deg,#f2d5e2 0%,#fff8fb 45%,#f6e5ed 100%) !important;
+}
+body.holiday-on #screen-home .home-hero {
+  background:
+    radial-gradient(circle at 24% 22%,rgba(255,255,255,.85) 0 1px,transparent 4px),
+    radial-gradient(circle at 63% 31%,rgba(255,255,255,.8) 0 2px,transparent 5px),
+    linear-gradient(180deg,#eecbdc 0%,#f6dce8 55%,#fff8fb 100%) !important;
+}
+body.holiday-on #screen-home .home-hero:before {
+  content:"" !important; display:block !important; position:absolute; z-index:1;
+  left:-15px; bottom:0; width:150px; height:175px;
+  background-repeat:no-repeat; background-size:contain; background-position:left bottom;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 190'%3E%3Cpath d='M72 148h17v35H72z' fill='%238c654f'/%3E%3Cpath d='M80 5 45 58h22L28 100h34L12 148h136l-50-48h34L93 58h22z' fill='%234b8669' stroke='%233f755c' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M80 5 45 58h22L28 100h34L12 148h136l-50-48h34L93 58h22z' fill='none' stroke='%2399c6a9' stroke-width='5'/%3E%3Ccircle cx='80' cy='5' r='8' fill='%23f8d77d'/%3E%3Ccircle cx='52' cy='78' r='6' fill='%23e98da7'/%3E%3Ccircle cx='105' cy='112' r='6' fill='%23f4d276'/%3E%3Ccircle cx='59' cy='130' r='5' fill='%23a8c9e6'/%3E%3Ccircle cx='111' cy='77' r='5' fill='%23e98da7'/%3E%3C/svg%3E");
+}
+body.holiday-on #screen-home .home-hero:after {
+  content:"" !important; display:block !important; position:absolute; z-index:1;
+  right:-4px; bottom:0; width:178px; height:168px;
+  background-repeat:no-repeat; background-size:contain; background-position:right bottom;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 170'%3E%3Cg stroke='%23a9bdc9' stroke-width='2'%3E%3Ccircle cx='87' cy='112' r='43' fill='%23fff'/%3E%3Ccircle cx='87' cy='54' r='30' fill='%23fff'/%3E%3C/g%3E%3Cpath d='M57 30h60v-9H57zM66 21V8h42v13' fill='%234b3b40'/%3E%3Ccircle cx='77' cy='52' r='3.5' fill='%234b3b40'/%3E%3Ccircle cx='98' cy='52' r='3.5' fill='%234b3b40'/%3E%3Cpath d='m87 58 19 5-19 6z' fill='%23e98b45'/%3E%3Ccircle cx='87' cy='99' r='4' fill='%234b3b40'/%3E%3Ccircle cx='87' cy='117' r='4' fill='%234b3b40'/%3E%3Cpath d='m45 94-25-20m108 20 24-20' stroke='%2398795e' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M10 151 35 116l-3 35M146 151l20-31-2 31' fill='%236b9c7d'/%3E%3C/svg%3E");
+}
+body.holiday-on .holiday-tree,
+body.holiday-on .holiday-snowman { display:none !important; }
+body.holiday-on .holiday-decor { z-index:0 !important; }
+body.holiday-on .holiday-flake { opacity:.22 !important; color:#fff !important; }
+body:not(.holiday-on) .holiday-decor { display:none !important; }
+body:not(.holiday-on) #screen-home .home-hero:before,
+body:not(.holiday-on) #screen-home .home-hero:after { display:none !important; }
+#screen-home .home-savings .pig svg { width:78px !important; height:66px !important; }
+#screen-home .home-savings .pig { width:96px !important; flex:0 0 96px; }
+#screen-home .home-goals { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+#screen-home .home-goal .g-icon { display:inline-grid; place-items:center; width:38px; height:38px; border-radius:13px; background:#edf3ef; color:#668675; }
+#screen-home .home-goal:nth-child(2n) .g-icon { background:#f9e8ef; color:#cb7897; }
+#screen-home .home-goal .g-icon { font-size:27px !important; }
+#screen-home .home-goal { min-height:128px; }
+#screen-home .home-savings { border-radius:28px !important; }
+#screen-home .home-tx { border-radius:20px !important; margin:0 8px 7px; border:1px solid #f1e2e9 !important; }
+#screen-home #home-recent { background:transparent !important; border:0 !important; box-shadow:none !important; }
+
+
+body.holiday-on .holiday-decor:before,
+body.holiday-on .holiday-decor:after {
+  content:""; position:fixed; bottom:calc(76px + env(safe-area-inset-bottom,0px));
+  width:112px; height:148px; background-repeat:no-repeat; background-size:contain;
+  opacity:.92; z-index:0;
+}
+body.holiday-on .holiday-decor:before { left:-12px;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 160'%3E%3Cpath d='M52 120h16v35H52z' fill='%238b654e'/%3E%3Cpath d='M60 4 31 48h18L20 83h25L7 126h106L77 83h25L71 48h18z' fill='%236b9a7a' stroke='%23e8f3ec' stroke-width='5'/%3E%3Cpath d='M60 4 31 48h18L20 83h25L7 126h106L77 83h25L71 48h18z' fill='none' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E"); }
+body.holiday-on .holiday-decor:after { right:-8px;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 160'%3E%3Cpath d='M52 120h16v35H52z' fill='%238b654e'/%3E%3Cpath d='M60 4 31 48h18L20 83h25L7 126h106L77 83h25L71 48h18z' fill='%236b9a7a' stroke='%23e8f3ec' stroke-width='5'/%3E%3Cpath d='M60 4 31 48h18L20 83h25L7 126h106L77 83h25L71 48h18z' fill='none' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E"); }
+#screen-home .home-savings .pig svg { overflow:visible; }
+
 </style>
 </head>
 <body>
@@ -1009,7 +1075,23 @@ nav.bottom-nav > .nav-btn.add-nav .add-fab { background:var(--accent) !important
         <div><strong id="home-total-exp">−0 ₽</strong><small>Расход за месяц</small></div>
       </div>
     </div>
-    <div class="card home-savings" onclick="switchScreen('goals', document.querySelector('.nav-btn[data-screen=goals]'))"><div class="pig" aria-hidden="true"><svg viewBox="0 0 100 82"><ellipse cx="49" cy="45" rx="34" ry="27" fill="#f3a9bd" stroke="#d77d99" stroke-width="2.5"/><path d="M25 25 21 7 39 17M60 17 78 7 73 28" fill="#f3a9bd" stroke="#d77d99" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="31" cy="43" rx="4" ry="6" fill="#4a3440"/><ellipse cx="60" cy="43" rx="4" ry="6" fill="#4a3440"/><ellipse cx="76" cy="52" rx="13" ry="10" fill="#f7c2d0" stroke="#d77d99" stroke-width="2"/><ellipse cx="72" cy="52" rx="2.5" ry="3.5" fill="#a85d78"/><ellipse cx="81" cy="52" rx="2.5" ry="3.5" fill="#a85d78"/><path d="M35 69v8M61 69v8M42 20h15" stroke="#d77d99" stroke-width="3" stroke-linecap="round"/><path d="M47 13h12" stroke="#b88a52" stroke-width="3" stroke-linecap="round"/></svg></div><div style="flex:1"><div class="meta">Накопления</div><div class="value" id="home-total-saved">0 ₽</div></div><span style="font-size:25px;color:var(--hint)">›</span></div>
+    <div class="card home-savings" onclick="switchScreen('goals', document.querySelector('.nav-btn[data-screen=goals]'))"><div class="pig" aria-hidden="true"><span class="pig-santa-hat"><svg viewBox="0 0 54 42"><path d="M7 31Q12 7 37 7L47 29Q27 22 7 31Z" fill="#c94f70" stroke="#a83c5b" stroke-width="2"/><path d="M7 30Q25 23 47 29L49 35Q27 29 5 37Z" fill="#fff" stroke="#eadde4" stroke-width="2"/><circle cx="39" cy="7" r="6" fill="#fff" stroke="#eadde4" stroke-width="2"/></svg></span><svg viewBox="0 0 120 100" role="img" aria-label="Розовая копилка">
+<defs>
+ <radialGradient id="pigBody" cx="34%" cy="24%" r="78%"><stop offset="0" stop-color="#ffd9df"/><stop offset=".58" stop-color="#f4a9bb"/><stop offset="1" stop-color="#df7897"/></radialGradient>
+ <linearGradient id="pigEar" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f9c5d1"/><stop offset="1" stop-color="#e78ba5"/></linearGradient>
+ <linearGradient id="pigSnout" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffd5df"/><stop offset="1" stop-color="#ee9fb3"/></linearGradient>
+</defs>
+<path d="M27 33 18 5Q17 1 22 4L48 20M73 20 99 4Q104 1 103 7L94 36" fill="url(#pigEar)" stroke="#d97896" stroke-width="3" stroke-linejoin="round"/>
+<path d="M29 27 31 16 43 25M79 25 92 16 89 31" fill="#d97896" opacity=".55"/>
+<ellipse cx="60" cy="55" rx="43" ry="34" fill="url(#pigBody)" stroke="#d77d98" stroke-width="2.5"/>
+<ellipse cx="44" cy="48" rx="5" ry="7" fill="#49333d"/><ellipse cx="75" cy="48" rx="5" ry="7" fill="#49333d"/>
+<circle cx="42" cy="45" r="1.7" fill="#fff"/><circle cx="73" cy="45" r="1.7" fill="#fff"/>
+<ellipse cx="91" cy="62" rx="20" ry="15" fill="url(#pigSnout)" stroke="#d77d98" stroke-width="2.5"/>
+<ellipse cx="85" cy="61" rx="3.3" ry="5" fill="#a95673"/><ellipse cx="98" cy="61" rx="3.3" ry="5" fill="#a95673"/>
+<path d="M47 85v10M75 85v10" stroke="#d77d98" stroke-width="5" stroke-linecap="round"/>
+<path d="M53 20h18" stroke="#b88a52" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="34" cy="70" rx="9" ry="5" fill="#f8c3d0" opacity=".55"/>
+</svg></div><div style="flex:1"><div class="meta">Накопления</div><div class="value" id="home-total-saved">0 ₽</div></div><span style="font-size:25px;color:var(--hint)">›</span></div>
     <div class="home-goals" id="home-goals"></div>
     <div class="home-section-title"><span>Последние операции</span><button onclick="switchScreen('history', document.querySelector('.nav-btn[data-screen=history]'))">Все ›</button></div>
     <div id="home-recent" class="card" style="padding:0;overflow:hidden"><div style="padding:18px;text-align:center;color:var(--hint)">Пока нет операций</div></div>
