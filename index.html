@@ -1678,12 +1678,21 @@ body.holiday-on #screen-home .home-savings .pig img.pig-with-hat { display:block
     }
 
     function applyHolidayTheme(enabled) {
-      document.body.classList.toggle('holiday-on', !!enabled);
+      const isHoliday = !!enabled;
+      document.body.classList.toggle('holiday-on', isHoliday);
+      // Set visibility directly as well as by CSS: older duplicate theme rules
+      // must never leave the Santa-hat artwork visible in the regular theme.
+      document.querySelectorAll('#screen-home .home-savings .pig img.pig-no-hat').forEach(img => {
+        img.style.setProperty('display', isHoliday ? 'none' : 'block', 'important');
+      });
+      document.querySelectorAll('#screen-home .home-savings .pig img.pig-with-hat').forEach(img => {
+        img.style.setProperty('display', isHoliday ? 'block' : 'none', 'important');
+      });
       const state = document.getElementById('holiday-toggle-state');
-      if (state) state.textContent = enabled ? 'Вкл.' : 'Выкл.';
+      if (state) state.textContent = isHoliday ? 'Вкл.' : 'Выкл.';
       const homeState = document.getElementById('holiday-toggle-state-home');
-      if (homeState) homeState.textContent = enabled ? 'Вкл.' : 'Выкл.';
-      try { localStorage.setItem('calm_holiday_theme', enabled ? '1' : '0'); } catch (e) {}
+      if (homeState) homeState.textContent = isHoliday ? 'Вкл.' : 'Выкл.';
+      try { localStorage.setItem('calm_holiday_theme', isHoliday ? '1' : '0'); } catch (e) {}
     }
 
     function toggleHolidayTheme() {
@@ -2366,8 +2375,11 @@ body.holiday-on #screen-home .home-savings .pig img.pig-with-hat { display:block
       if (goalsEl) {
         const goals = goalsList.slice(0, 4);
         goalsEl.innerHTML = goals.length ? goals.map((g, i) => {
-          const pct = g.target > 0 ? Math.min(100, Math.round((g.saved || 0) / g.target * 100)) : 0;
-          return `<div class="home-goal"><div class="g-icon">${escapeHtml(g.emoji || '🎯')}</div><div class="g-name">${escapeHtml(g.name)}</div><div class="g-value">${(g.saved || 0).toLocaleString('ru-RU')} ₽</div><div class="g-track"><div class="g-fill" style="width:${pct}%"></div></div></div>`;
+          const target = Math.max(0, Number(g.target) || 0);
+          const saved = Math.max(0, Number(g.saved) || 0);
+          const pct = target > 0 ? Math.min(100, Math.round(saved / target * 100)) : 0;
+          const remaining = Math.max(0, target - saved);
+          return `<div class="home-goal"><div class="home-goal-head"><div class="g-icon">${escapeHtml(g.emoji || '🎯')}</div><div class="g-name">${escapeHtml(g.name)}</div><span class="home-goal-percent">${pct}%</span></div><div class="g-value">${saved.toLocaleString('ru-RU')} ₽</div><div class="home-goal-meta"><span>Цель ${target.toLocaleString('ru-RU')} ₽</span><span>Осталось ${remaining.toLocaleString('ru-RU')} ₽</span></div><div class="g-track"><div class="g-fill" style="width:${pct}%"></div></div></div>`;
         }).join('') : '<div class="home-goals-empty" role="button" tabindex="0" onclick="switchScreen(\'goals\', document.querySelector(\'.nav-btn[data-screen=goals]\'))" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){switchScreen(\'goals\', document.querySelector(\'.nav-btn[data-screen=goals]\'))}">Добавь цель во вкладке «Накопления»</div>';
       }
       const recent = document.getElementById('home-recent');
@@ -2616,4 +2628,26 @@ nav.bottom-nav > .nav-btn.add-nav .add-fab::after { transform:translate(-50%,-50
 #screen-goals #new-goal-emoji { text-align:left; }
 #screen-home .home-goal .g-icon { min-height:34px;display:flex;align-items:center;justify-content:flex-start; }
 
+</style>
+
+
+<style id="requested-home-goal-and-pig-fixes">
+/* Pig artwork selection is driven by applyHolidayTheme() inline !important. */
+#screen-home .home-savings .pig img.pig-reference { object-fit:contain !important; object-position:center center !important; }
+/* Income/expense figures should read more prominently than the savings total. */
+#screen-home .home-summary-item strong { font-size:clamp(25px,6.1vw,32px) !important; line-height:1.08 !important; letter-spacing:-.025em !important; }
+#screen-home .home-summary-item small { font-size:14px !important; }
+#screen-home .home-savings .value { font-size:24px !important; line-height:1.12 !important; }
+/* Compact goal information: saved amount, target, remaining, and completion. */
+#screen-home .home-goal { min-width:0 !important; }
+#screen-home .home-goal-head { display:flex; align-items:center; gap:7px; min-width:0; }
+#screen-home .home-goal-head .g-name { flex:1; min-width:0; margin:0 !important; }
+#screen-home .home-goal-percent { flex:0 0 auto; padding:3px 7px; border-radius:20px; background:var(--accent-soft); color:var(--accent-dark); font-size:11px; font-weight:800; }
+#screen-home .home-goal .g-value { margin-top:5px !important; font-size:18px !important; line-height:1.15 !important; }
+#screen-home .home-goal-meta { display:flex; justify-content:space-between; flex-wrap:wrap; gap:3px 8px; margin-top:5px; color:var(--hint); font-size:10.5px; line-height:1.25; }
+#screen-home .home-goal .g-track { margin-top:8px !important; }
+@media(max-width:390px) {
+  #screen-home .home-summary-item strong { font-size:clamp(22px,5.8vw,28px) !important; }
+  #screen-home .home-goal-meta { font-size:9.5px; }
+}
 </style>
