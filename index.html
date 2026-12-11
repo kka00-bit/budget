@@ -2297,3 +2297,41 @@ nav.bottom-nav > .nav-btn.add-nav .add-fab { left:50% !important;top:50% !import
   </script>
 </body>
 </html>
+
+<style id="final-layout-fixes">
+/* Layout and alignment fixes based on the latest iPhone screenshots */
+#screen-home { width:100% !important; max-width:100% !important; overflow-x:hidden !important; }
+#screen-home .home-section-title,
+#screen-home #home-recent { width:100% !important; max-width:100% !important; min-width:0 !important; margin-left:0 !important; margin-right:0 !important; }
+#screen-home #home-recent { padding:8px !important; overflow:hidden !important; border-radius:26px !important; background:rgba(255,255,255,.82) !important; border:1px solid var(--border) !important; box-shadow:0 8px 24px rgba(80,45,65,.06) !important; }
+#screen-home .home-tx { width:100% !important; max-width:100% !important; min-width:0 !important; margin:0 0 8px !important; padding:13px 12px !important; display:flex !important; align-items:center !important; box-sizing:border-box !important; background:rgba(255,255,255,.92) !important; border:1px solid var(--border) !important; border-radius:19px !important; }
+#screen-home .home-tx:last-child { margin-bottom:0 !important; }
+#screen-home .home-tx-main { min-width:0 !important; flex:1 1 auto !important; }
+#screen-home .home-tx-amount { flex:0 0 auto !important; max-width:38% !important; text-align:right !important; font-size:clamp(14px,4vw,17px) !important; }
+.sheet-head { display:flex !important; align-items:center !important; justify-content:space-between !important; }
+.sheet-close { display:flex !important; align-items:center !important; justify-content:center !important; padding:0 !important; line-height:1 !important; text-align:center !important; font-family:Arial,sans-serif !important; font-size:25px !important; width:38px !important; height:38px !important; min-width:38px !important; flex:0 0 38px !important; }
+.sheet-close::first-letter { position:static !important; }
+#screen-home .home-savings { display:flex !important; align-items:center !important; gap:16px !important; min-height:132px !important; padding:16px 18px !important; overflow:hidden !important; }
+#screen-home .home-savings .pig { width:100px !important; height:100px !important; flex:0 0 100px !important; display:flex !important; align-items:center !important; justify-content:center !important; overflow:hidden !important; border-radius:26px !important; background:var(--accent-soft) !important; }
+#screen-home .home-savings .pig img.pig-reference { display:block !important; width:100% !important; height:100% !important; object-fit:contain !important; object-position:center center !important; margin:0 !important; padding:0 !important; transform:none !important; }
+#screen-home .home-savings .pig-santa-hat { display:none !important; }
+body.holiday-on #screen-home .home-savings .pig-santa-hat { display:block !important; }
+/* Show the complete seasonal artwork instead of zoom-cropping it. */
+body.holiday-on { background-repeat:no-repeat !important; background-position:center top !important; background-size:100% auto !important; background-attachment:fixed !important; }
+body.holiday-on #screen-home .home-hero { background:transparent !important; }
+body.holiday-on #screen-home .home-hero:before, body.holiday-on #screen-home .home-hero:after { content:none !important; display:none !important; }
+/* Every theme color drives surfaces, not just the page background. */
+:root, [data-theme] { --surface-tint: color-mix(in srgb, var(--accent-soft) 42%, white); }
+.card, .home-summary, .home-goal, #home-theme-panel, .theme-popover, .add-sheet, .bottom-nav, .history-list, .analytics-card {
+ background-color:color-mix(in srgb, var(--card) 86%, var(--accent-soft)) !important;
+ border-color:color-mix(in srgb, var(--border) 78%, var(--accent)) !important;
+}
+.home-savings { background:linear-gradient(115deg, color-mix(in srgb,var(--accent-soft) 78%,white), color-mix(in srgb,var(--card) 92%,var(--accent-soft))) !important; }
+.home-goal .g-icon, .home-tx-icon { background:color-mix(in srgb,var(--accent-soft) 75%,white) !important; color:var(--accent-dark) !important; }
+nav.bottom-nav { background:color-mix(in srgb,var(--card) 82%,var(--accent-soft)) !important; border-color:color-mix(in srgb,var(--border) 75%,var(--accent)) !important; }
+nav.bottom-nav .nav-btn.active { color:var(--accent-dark) !important; }
+nav.bottom-nav .add-fab { background:var(--accent) !important; }
+#screen-home .home-summary { background:color-mix(in srgb,var(--card) 90%,var(--accent-soft)) !important; }
+#screen-home .home-summary-item strong { color:var(--text) !important; }
+#screen-home .home-section-title { padding-left:2px !important; padding-right:2px !important; }
+</style>
