@@ -129,7 +129,7 @@
       margin: 0 !important;
       padding: 7px !important;
       display: grid !important;
-      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
       gap: 4px !important;
       box-sizing: border-box !important;
       overflow: hidden !important;
@@ -581,6 +581,50 @@
     .bar-label { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; }
     .bar-bg { width: 100%; height: 11px; background: var(--soft); border-radius: 8px; overflow: hidden; }
     .bar-val { height: 100%; border-radius: 8px; transition: width 0.4s; }
+
+    /* Новая структура: главная + центральная кнопка добавления */
+    .home-hero { padding: 14px 4px 8px; display:flex; align-items:center; justify-content:space-between; }
+    .home-title { font-size:24px; font-weight:850; letter-spacing:-.5px; }
+    .settings-btn { width:42px;height:42px;border:0;border-radius:50%;background:var(--card);box-shadow:0 3px 14px rgba(30,20,25,.08);font-size:20px; }
+    .home-savings { display:flex;align-items:center;gap:14px;padding:16px;border-radius:24px;background:linear-gradient(135deg,var(--accent-soft),var(--card)); }
+    .home-savings .pig { font-size:44px; }
+    .home-savings .meta { font-size:14px;color:var(--hint); }
+    .home-savings .value { font-size:24px;font-weight:850;margin-top:3px; }
+    .home-goals { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
+    .home-goal { background:var(--card);border:1px solid var(--border);border-radius:22px;padding:14px 12px;min-width:0; }
+    .home-goal .g-icon { font-size:26px; }
+    .home-goal .g-name { font-size:13px;color:var(--hint);margin-top:5px; }
+    .home-goal .g-value { font-size:17px;font-weight:800;margin-top:3px; }
+    .home-goal .g-track { height:8px;border-radius:9px;background:var(--soft);margin-top:10px;overflow:hidden; }
+    .home-goal .g-fill { height:100%;border-radius:9px;background:var(--accent); }
+    .home-section-title { display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:800;margin:20px 4px 10px; }
+    .home-section-title button { border:0;background:transparent;color:var(--accent-dark);font-size:14px;font-weight:700; }
+    .home-tx { display:flex;align-items:center;gap:12px;padding:13px 12px;background:var(--card);border-bottom:1px solid var(--border); }
+    .home-tx:first-child { border-radius:20px 20px 0 0; }
+    .home-tx:last-child { border-radius:0 0 20px 20px;border-bottom:0; }
+    .home-tx-icon { width:40px;height:40px;border-radius:14px;background:var(--soft);display:grid;place-items:center;font-size:21px;flex-shrink:0; }
+    .home-tx-main { flex:1;min-width:0; }
+    .home-tx-name { font-weight:700; }
+    .home-tx-date { color:var(--hint);font-size:12px;margin-top:3px; }
+    .home-tx-amount { font-weight:850;white-space:nowrap; }
+    .add-sheet-backdrop { display:none;position:fixed;inset:0;background:rgba(35,20,30,.22);backdrop-filter:blur(4px);z-index:1100;align-items:flex-end; }
+    .add-sheet-backdrop.open { display:flex; }
+    .add-sheet { width:100%;max-height:88dvh;overflow:auto;background:var(--card);border-radius:28px 28px 0 0;padding:12px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(40,20,30,.16); }
+    .sheet-handle { width:42px;height:5px;border-radius:8px;background:var(--border);margin:0 auto 12px; }
+    .sheet-head { display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:800;margin-bottom:12px; }
+    .sheet-close { border:0;background:var(--soft);border-radius:50%;width:34px;height:34px;font-size:20px;color:var(--text); }
+    .add-menu { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px; }
+    .add-menu button { border:1px solid var(--border);background:var(--soft);border-radius:17px;padding:12px 5px;color:var(--text);font-weight:700;font-size:13px; }
+    .add-menu button span { display:block;font-size:23px;margin-bottom:5px; }
+    .add-fab { width:54px;height:54px;border:0;border-radius:50%;background:var(--accent);color:white;font-size:34px;line-height:1;box-shadow:0 5px 16px var(--header-shadow); }
+    nav.bottom-nav { grid-template-columns:repeat(5,minmax(0,1fr)) !important; }
+    .nav-btn.add-nav { overflow:visible !important; }
+    .nav-btn.add-nav .add-fab { margin-top:-24px; }
+    #screen-home .balance-header { display:none; }
+    #screen-home .entry-card { display:none; }
+    #screen-home .entry-card.in-sheet { display:block; }
+    @media(max-width:370px){.home-title{font-size:21px}.home-goal{padding:11px 9px}.home-goal .g-value{font-size:15px}.nav-btn .nav-icon{font-size:17px!important}}
+
   </style>
 </head>
 <body>
@@ -609,6 +653,12 @@
 
   <!-- ЭКРАН 1: ОПЕРАЦИИ (ВВОД) -->
   <div id="screen-home" class="screen active">
+    <div class="home-hero"><div class="home-title">Мой бюджет <span style="color:var(--accent)">♥</span></div><button class="settings-btn" onclick="toggleThemePopover()" aria-label="Настройки темы">⚙️</button></div>
+    <div id="home-theme-panel" class="card" style="display:none;padding:10px 12px"><div class="theme-settings-row"><span class="theme-popover-label">Цвет темы:</span><div class="theme-swatches"><button type="button" class="swatch" data-t="sage" style="background:#5b8266" onclick="setTheme('sage')"></button><button type="button" class="swatch" data-t="pink" style="background:#c46d86" onclick="setTheme('pink')"></button><button type="button" class="swatch" data-t="blue" style="background:#557ca6" onclick="setTheme('blue')"></button><button type="button" class="swatch" data-t="sand" style="background:#9c7e54" onclick="setTheme('sand')"></button><button type="button" class="swatch" data-t="lavender" style="background:#7a66a3" onclick="setTheme('lavender')"></button></div></div><button type="button" class="holiday-toggle" id="holiday-toggle-home" onclick="toggleHolidayTheme()"><span>🎄 Новогодняя тема</span><span id="holiday-toggle-state-home">Выкл.</span></button></div>
+    <div class="card home-savings" onclick="switchScreen('goals', document.querySelector('.nav-btn[data-screen=goals]'))"><div class="pig">🐷</div><div style="flex:1"><div class="meta">Накопления</div><div class="value" id="home-total-saved">0 ₽</div></div><span style="font-size:25px;color:var(--hint)">›</span></div>
+    <div class="home-goals" id="home-goals"></div>
+    <div class="home-section-title"><span>Последние операции</span><button onclick="switchScreen('history', document.querySelector('.nav-btn[data-screen=history]'))">Все ›</button></div>
+    <div id="home-recent" class="card" style="padding:0;overflow:hidden"><div style="padding:18px;text-align:center;color:var(--hint)">Пока нет операций</div></div>
     <div class="balance-header">
       <div class="balance-top">
         <div class="balance-left-top">
@@ -642,7 +692,7 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="card entry-card">
       <!-- Сумма и кнопка Сохранить в одной верхней строке без пролистывания -->
       <div class="amount-action-row">
         <div class="amount-wrapper">
@@ -670,6 +720,13 @@
       </div>
 
       <input type="text" class="note-input" id="note" placeholder="Комментарий (необязательно)" enterkeyhint="done">
+    </div>
+  </div>
+
+  <div class="add-sheet-backdrop" id="add-sheet-backdrop" onclick="if(event.target===this) closeAddSheet()">
+    <div class="add-sheet"><div class="sheet-handle"></div><div class="sheet-head"><span>Новая операция</span><button class="sheet-close" onclick="closeAddSheet()">×</button></div>
+      <div class="add-menu"><button onclick="chooseAddType('expense')"><span>↓</span>Расход</button><button onclick="chooseAddType('income')"><span>↑</span>Доход</button><button onclick="chooseAddType('saving')"><span>🐷</span>Накопление</button></div>
+      <div id="entry-card-host"></div>
     </div>
   </div>
 
@@ -772,18 +829,11 @@
 
   <!-- НИЖНЕЕ МЕНЮ -->
   <nav class="bottom-nav">
-    <button class="nav-btn active" onclick="switchScreen('home', this)">
-      <span class="nav-icon">✏️</span><span>Ввод</span>
-    </button>
-    <button class="nav-btn" onclick="switchScreen('history', this)">
-      <span class="nav-icon">📋</span><span>История</span>
-    </button>
-    <button class="nav-btn" onclick="switchScreen('goals', this)">
-      <span class="nav-icon">🎯</span><span>Копилка</span>
-    </button>
-    <button class="nav-btn" onclick="switchScreen('charts', this)">
-      <span class="nav-icon">📊</span><span>Отчёт</span>
-    </button>
+    <button class="nav-btn active" data-screen="home" onclick="switchScreen('home', this)"><span class="nav-icon">⌂</span><span>Главная</span></button>
+    <button class="nav-btn" data-screen="history" onclick="switchScreen('history', this)"><span class="nav-icon">▥</span><span>Статистика</span></button>
+    <button class="nav-btn add-nav" onclick="openAddSheet()"><span class="add-fab">+</span></button>
+    <button class="nav-btn" data-screen="goals" onclick="switchScreen('goals', this)"><span class="nav-icon">🐷</span><span>Накопления</span></button>
+    <button class="nav-btn" data-screen="charts" onclick="switchScreen('charts', this)"><span class="nav-icon">▤</span><span>Аналитика</span></button>
   </nav>
 
   <script>
@@ -834,6 +884,8 @@
       document.body.classList.toggle('holiday-on', !!enabled);
       const state = document.getElementById('holiday-toggle-state');
       if (state) state.textContent = enabled ? 'Вкл.' : 'Выкл.';
+      const homeState = document.getElementById('holiday-toggle-state-home');
+      if (homeState) homeState.textContent = enabled ? 'Вкл.' : 'Выкл.';
       try { localStorage.setItem('calm_holiday_theme', enabled ? '1' : '0'); } catch (e) {}
     }
 
@@ -1032,12 +1084,36 @@
       }, 1400);
     }
 
+    function openAddSheet() {
+      const panel = document.querySelector('.entry-card');
+      const host = document.getElementById('entry-card-host');
+      if (panel && panel.parentElement !== host) host.appendChild(panel);
+      panel.classList.add('in-sheet');
+      document.getElementById('add-sheet-backdrop').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeAddSheet() {
+      hideKeyboard();
+      document.getElementById('add-sheet-backdrop').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    function chooseAddType(type) {
+      if (type === 'saving') { closeAddSheet(); switchScreen('goals', document.querySelector('.nav-btn[data-screen=goals]')); return; }
+      setType(type);
+      const amount = document.getElementById('amount');
+      if (amount) amount.focus();
+    }
+    function toggleThemePopover() {
+      const panel = document.getElementById('home-theme-panel');
+      panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+    }
     function switchScreen(name, btn) {
+      closeAddSheet();
       hideKeyboard();
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       document.getElementById('screen-' + name).classList.add('active');
-      btn.classList.add('active');
+      if (btn) btn.classList.add('active');
       if (name === 'charts') renderCharts();
       if (name === 'goals') renderGoals();
       if (name === 'history') renderHistory();
@@ -1142,6 +1218,7 @@
       if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
       updateSummary();
       showToast('Запись добавлена');
+      closeAddSheet();
     }
 
     function deleteTransaction(id) {
@@ -1465,11 +1542,32 @@
       document.getElementById('total-exp').textContent = `-${exp.toLocaleString('ru-RU')} ₽`;
       document.getElementById('balance').textContent = `${(inc - exp).toLocaleString('ru-RU')} ₽`;
       document.getElementById('header-saved').textContent = `${totalSaved.toLocaleString('ru-RU')} ₽`;
+      updateDashboard(totalSaved);
     }
+
+    function updateDashboard(totalSaved) {
+      const savedEl = document.getElementById('home-total-saved');
+      if (savedEl) savedEl.textContent = `${(totalSaved || 0).toLocaleString('ru-RU')} ₽`;
+      const goalsEl = document.getElementById('home-goals');
+      if (goalsEl) {
+        const goals = goalsList.slice(0, 4);
+        goalsEl.innerHTML = goals.length ? goals.map((g, i) => {
+          const pct = g.target > 0 ? Math.min(100, Math.round((g.saved || 0) / g.target * 100)) : 0;
+          return `<div class="home-goal"><div class="g-icon">${i === 0 ? '🏠' : '✈️'}</div><div class="g-name">${escapeHtml(g.name)}</div><div class="g-value">${(g.saved || 0).toLocaleString('ru-RU')} ₽</div><div class="g-track"><div class="g-fill" style="width:${pct}%"></div></div></div>`;
+        }).join('') : '<div class="home-goal" style="grid-column:1/-1;color:var(--hint)">Добавь цель во вкладке «Накопления»</div>';
+      }
+      const recent = document.getElementById('home-recent');
+      if (recent) {
+        const items = [...transactions].sort((a,b) => getTxIsoDate(b).localeCompare(getTxIsoDate(a)) || b.id-a.id).slice(0,3);
+        recent.innerHTML = items.length ? items.map(t => `<div class="home-tx"><div class="home-tx-icon">${t.icon || '💰'}</div><div class="home-tx-main"><div class="home-tx-name">${escapeHtml(t.category || 'Операция')}</div><div class="home-tx-date">${isoToRussianDate(getTxIsoDate(t))}${t.note ? ' · ' + escapeHtml(t.note) : ''}</div></div><div class="home-tx-amount" style="color:${t.type === 'income' ? 'var(--inc-color)' : 'var(--exp-color)'}">${t.type === 'income' ? '+' : '−'}${Number(t.amount).toLocaleString('ru-RU')} ₽</div></div>`).join('') : '<div style="padding:18px;text-align:center;color:var(--hint)">Пока нет операций</div>';
+      }
+    }
+    function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
 
     setQuickDate(0);
     setType('expense');
     updateSummary();
+    renderHistory();
   </script>
 </body>
 </html>
