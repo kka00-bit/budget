@@ -889,19 +889,98 @@ nav.bottom-nav > .nav-btn.add-nav .add-fab {
   #screen-home .home-summary-item .summary-icon { width:30px; height:30px; flex-basis:30px; }
 }
 
+
+/* Последняя настройка визуальной темы: все цвета зависят от выбранной палитры */
+body {
+  background: var(--bg) !important;
+  color: var(--text) !important;
+}
+#screen-home .home-hero {
+  background: linear-gradient(180deg, var(--accent-soft), var(--bg)) !important;
+}
+#screen-home .home-title { color:var(--text) !important; }
+#screen-home .home-title span { color:var(--accent) !important; }
+#screen-home .home-summary,
+#screen-home .home-savings,
+#screen-home .home-goal,
+#screen-home #home-recent {
+  background:var(--card) !important;
+  border-color:var(--border) !important;
+  color:var(--text) !important;
+}
+#screen-home .home-savings { background:linear-gradient(110deg,var(--accent-soft),var(--card)) !important; }
+#screen-home .home-savings .meta,
+#screen-home .home-goal .g-name,
+#screen-home .home-tx-date { color:var(--hint) !important; }
+#screen-home .home-savings .value,
+#screen-home .home-goal .g-value,
+#screen-home .home-tx-name { color:var(--text) !important; }
+#screen-home .home-section-title { color:var(--text) !important; }
+#screen-home .home-section-title button { color:var(--accent-dark) !important; }
+#screen-home .home-goal .g-fill { background:var(--accent) !important; }
+#screen-home .home-goal .g-track { background:var(--accent-soft) !important; }
+#screen-home .home-summary-item.income .summary-icon { color:#477967; background:#e1eee8; }
+#screen-home .home-summary-item.expense .summary-icon { color:#c34d77; background:#f9e1eb; }
+#screen-home .home-theme-panel,
+#home-theme-panel {
+  background:var(--card) !important;
+  color:var(--text) !important;
+  border:1px solid var(--border) !important;
+  border-radius:18px !important;
+}
+#home-theme-panel[style*="display: block"] { display:block !important; }
+#home-theme-panel .theme-popover-label { color:var(--text) !important; }
+#home-theme-panel .holiday-toggle { background:var(--soft) !important; color:var(--text) !important; border-color:var(--border) !important; }
+#home-theme-panel .holiday-toggle span:last-child { background:var(--accent-soft) !important; color:var(--accent-dark) !important; }
+
+/* Новогодние элементы включаются только при активной опции и не остаются после выключения */
+.holiday-decor { display:none !important; }
+body.holiday-on .holiday-decor { display:block !important; }
+body.holiday-on .holiday-tree, body.holiday-on .holiday-snowman { display:block !important; }
+.holiday-tree,.holiday-snowman { position:absolute; bottom:calc(112px + env(safe-area-inset-bottom,0px)); width:84px; height:112px; opacity:.96; filter:drop-shadow(0 5px 7px rgba(60,40,50,.12)); }
+.holiday-snowman { left:50%; transform:translateX(-50%); width:74px; height:94px; bottom:calc(112px + env(safe-area-inset-bottom,0px)); }
+.holiday-tree.tree-left { left:4px; }
+.holiday-tree.tree-right { right:4px; width:65px; height:88px; }
+.holiday-flake { color:#fff !important; text-shadow:0 1px 5px rgba(130,150,170,.35); }
+body:not(.holiday-on) .holiday-decor { display:none !important; visibility:hidden !important; opacity:0 !important; }
+body.holiday-on .holiday-decor { visibility:visible !important; opacity:1 !important; }
+
+/* Аккуратные минималистичные пиктограммы в навигации */
+nav.bottom-nav > .nav-btn .nav-icon { display:grid !important; place-items:center; width:26px; height:25px; }
+nav.bottom-nav > .nav-btn .nav-icon svg {
+  width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.8;
+  stroke-linecap:round; stroke-linejoin:round; display:block;
+}
+nav.bottom-nav > .nav-btn.add-nav {
+  display:grid !important; place-items:center !important;
+  position:relative !important; padding:0 !important; overflow:visible !important;
+}
+nav.bottom-nav > .nav-btn.add-nav .add-fab {
+  position:absolute !important; left:50% !important; top:50% !important;
+  transform:translate(-50%,-50%) !important;
+  display:grid !important; place-items:center !important;
+  box-sizing:border-box !important; width:62px !important; height:62px !important;
+  min-width:62px !important; min-height:62px !important; margin:0 !important; padding:0 !important;
+  border-radius:50% !important; line-height:1 !important; font-size:39px !important;
+}
+
+
+nav.bottom-nav > .nav-btn.active { color:var(--accent-dark) !important; }
+nav.bottom-nav > .nav-btn.add-nav .add-fab { background:var(--accent) !important; }
+#screen-home .home-savings .pig svg { width:68px; height:58px; display:block; }
+#screen-home .home-savings .pig { display:flex; align-items:center; justify-content:center; width:78px; }
+
 </style>
 </head>
 <body>
 
   <!-- Новогодний декор (включается отдельно в настройках цвета) -->
   <div class="holiday-decor" id="holiday-decor" aria-hidden="true">
-    <span class="holiday-flake flake-1">❄</span>
-    <span class="holiday-flake flake-2">❅</span>
-    <span class="holiday-flake flake-3">❄</span>
-    <span class="holiday-flake flake-4">❅</span>
-    <span class="holiday-tree tree-left">🎄</span>
-    <span class="holiday-snowman">☃️</span>
-    <span class="holiday-tree tree-right">🎄</span>
+    <span class="holiday-flake flake-1">✳</span><span class="holiday-flake flake-2">❄</span>
+    <span class="holiday-flake flake-3">✳</span><span class="holiday-flake flake-4">❄</span>
+    <svg class="holiday-tree tree-left" viewBox="0 0 120 160"><path d="M60 7 28 53h18L18 88h28L9 126h102L74 88h28L74 53h18z" fill="#6eaa88"/><path d="M60 7 28 53h18L18 88h28L9 126h102L74 88h28L74 53h18z" fill="none" stroke="#4f8d70" stroke-width="3"/><path d="M53 126h14v24H53z" fill="#9b704d"/><circle cx="60" cy="8" r="7" fill="#f3cf75"/><circle cx="38" cy="68" r="5" fill="#e58ca5"/><circle cx="79" cy="94" r="5" fill="#f1d27b"/><circle cx="48" cy="108" r="4" fill="#9ebce0"/></svg>
+    <svg class="holiday-snowman" viewBox="0 0 120 150"><circle cx="60" cy="94" r="39" fill="#fff" stroke="#dce8ef" stroke-width="3"/><circle cx="60" cy="42" r="27" fill="#fff" stroke="#dce8ef" stroke-width="3"/><path d="M34 22h52v-8H34zM43 14V5h34v9" fill="#55464a"/><circle cx="51" cy="39" r="3" fill="#45373b"/><circle cx="69" cy="39" r="3" fill="#45373b"/><path d="m60 45 18 5-18 5z" fill="#e99a55"/><circle cx="60" cy="82" r="4" fill="#6b5960"/><circle cx="60" cy="100" r="4" fill="#6b5960"/><path d="M25 69 5 54M95 69l20-15" stroke="#9a765c" stroke-width="5" stroke-linecap="round"/></svg>
+    <svg class="holiday-tree tree-right" viewBox="0 0 120 160"><path d="M60 7 28 53h18L18 88h28L9 126h102L74 88h28L74 53h18z" fill="#6eaa88"/><path d="M60 7 28 53h18L18 88h28L9 126h102L74 88h28L74 53h18z" fill="none" stroke="#4f8d70" stroke-width="3"/><path d="M53 126h14v24H53z" fill="#9b704d"/><circle cx="60" cy="8" r="7" fill="#f3cf75"/><circle cx="38" cy="68" r="5" fill="#e58ca5"/><circle cx="79" cy="94" r="5" fill="#f1d27b"/><circle cx="48" cy="108" r="4" fill="#9ebce0"/></svg>
   </div>
 
   <!-- Всплывающая галочка сохранения -->
@@ -930,7 +1009,7 @@ nav.bottom-nav > .nav-btn.add-nav .add-fab {
         <div><strong id="home-total-exp">−0 ₽</strong><small>Расход за месяц</small></div>
       </div>
     </div>
-    <div class="card home-savings" onclick="switchScreen('goals', document.querySelector('.nav-btn[data-screen=goals]'))"><div class="pig">🐷</div><div style="flex:1"><div class="meta">Накопления</div><div class="value" id="home-total-saved">0 ₽</div></div><span style="font-size:25px;color:var(--hint)">›</span></div>
+    <div class="card home-savings" onclick="switchScreen('goals', document.querySelector('.nav-btn[data-screen=goals]'))"><div class="pig" aria-hidden="true"><svg viewBox="0 0 100 82"><ellipse cx="49" cy="45" rx="34" ry="27" fill="#f3a9bd" stroke="#d77d99" stroke-width="2.5"/><path d="M25 25 21 7 39 17M60 17 78 7 73 28" fill="#f3a9bd" stroke="#d77d99" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="31" cy="43" rx="4" ry="6" fill="#4a3440"/><ellipse cx="60" cy="43" rx="4" ry="6" fill="#4a3440"/><ellipse cx="76" cy="52" rx="13" ry="10" fill="#f7c2d0" stroke="#d77d99" stroke-width="2"/><ellipse cx="72" cy="52" rx="2.5" ry="3.5" fill="#a85d78"/><ellipse cx="81" cy="52" rx="2.5" ry="3.5" fill="#a85d78"/><path d="M35 69v8M61 69v8M42 20h15" stroke="#d77d99" stroke-width="3" stroke-linecap="round"/><path d="M47 13h12" stroke="#b88a52" stroke-width="3" stroke-linecap="round"/></svg></div><div style="flex:1"><div class="meta">Накопления</div><div class="value" id="home-total-saved">0 ₽</div></div><span style="font-size:25px;color:var(--hint)">›</span></div>
     <div class="home-goals" id="home-goals"></div>
     <div class="home-section-title"><span>Последние операции</span><button onclick="switchScreen('history', document.querySelector('.nav-btn[data-screen=history]'))">Все ›</button></div>
     <div id="home-recent" class="card" style="padding:0;overflow:hidden"><div style="padding:18px;text-align:center;color:var(--hint)">Пока нет операций</div></div>
@@ -1103,11 +1182,11 @@ nav.bottom-nav > .nav-btn.add-nav .add-fab {
 
   <!-- НИЖНЕЕ МЕНЮ -->
   <nav class="bottom-nav">
-    <button class="nav-btn active" data-screen="home" onclick="switchScreen('home', this)"><span class="nav-icon">⌂</span><span>Главная</span></button>
-    <button class="nav-btn" data-screen="history" onclick="switchScreen('history', this)"><span class="nav-icon">▥</span><span>Статистика</span></button>
+    <button class="nav-btn active" data-screen="home" onclick="switchScreen('home', this)"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8v9.7a.8.8 0 0 1-.8.8h-5.1v-6.4H8.9v6.4H3.8a.8.8 0 0 1-.8-.8z"/></svg></span><span>Главная</span></button>
+    <button class="nav-btn" data-screen="history" onclick="switchScreen('history', this)"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg></span><span>Статистика</span></button>
     <button class="nav-btn add-nav" onclick="openAddSheet()"><span class="add-fab">+</span></button>
-    <button class="nav-btn" data-screen="goals" onclick="switchScreen('goals', this)"><span class="nav-icon">🐷</span><span>Накопления</span></button>
-    <button class="nav-btn" data-screen="charts" onclick="switchScreen('charts', this)"><span class="nav-icon">▤</span><span>Аналитика</span></button>
+    <button class="nav-btn" data-screen="goals" onclick="switchScreen('goals', this)"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.4-7.5-10A4.2 4.2 0 0 1 12 7.7 4.2 4.2 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10Z"/><path d="M8.5 12.2h7"/></svg></span><span>Накопления</span></button>
+    <button class="nav-btn" data-screen="charts" onclick="switchScreen('charts', this)"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/></svg></span><span>Аналитика</span></button>
   </nav>
 
   <script>
@@ -1492,7 +1571,8 @@ nav.bottom-nav > .nav-btn.add-nav .add-fab {
       if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
       updateSummary();
       showToast('Запись добавлена');
-      closeAddSheet();
+      // Оставляем форму открытой: можно сразу внести следующую операцию.
+      amountField.blur();
     }
 
     function deleteTransaction(id) {
