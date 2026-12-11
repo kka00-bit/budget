@@ -810,7 +810,86 @@
       nav.bottom-nav > .nav-btn > span:not(.nav-icon):not(.add-fab) { font-size: 9px !important; }
     }
 
-  </style>
+  
+/* Финальная компоновка главной по референсу */
+#screen-home { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)) !important; }
+#screen-home .home-hero {
+  min-height: 190px !important;
+  margin: -10px -10px 0 !important;
+  padding: 28px 18px 0 !important;
+  display:flex !important;
+  justify-content:center !important;
+  align-items:flex-start !important;
+  overflow:hidden !important;
+  background: linear-gradient(180deg,#f1dce5 0%,#f8e9ef 62%,#fff8fa 100%) !important;
+  border-radius: 0 0 30px 30px !important;
+}
+#screen-home .home-hero:before {
+  content:"🎄" !important; left:4px !important; bottom:0 !important;
+  font-size:90px !important; z-index:0 !important; opacity:.95 !important;
+}
+#screen-home .home-hero:after {
+  content:"☃️     🎄" !important; right:0 !important; bottom:0 !important;
+  font-size:54px !important; z-index:0 !important; opacity:.95 !important;
+}
+#screen-home .home-title { position:relative; z-index:2; margin-top:10px !important; font-size:25px !important; }
+#screen-home .settings-btn { z-index:3; top:22px !important; right:18px !important; }
+#screen-home .home-summary {
+  position:relative; z-index:2;
+  display:grid; grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr);
+  align-items:center; gap:12px;
+  margin: -4px 0 14px; padding:16px 14px;
+  min-height:82px; box-sizing:border-box;
+  border:1px solid #f0dce4; border-radius:25px;
+  background:rgba(255,255,255,.92);
+  box-shadow:0 6px 20px rgba(111,66,87,.07);
+}
+#screen-home .home-summary-item { display:flex; align-items:center; gap:9px; min-width:0; }
+#screen-home .home-summary-item .summary-icon {
+  display:grid; place-items:center; flex:0 0 34px; width:34px; height:34px;
+  border-radius:50%; font-size:22px; font-weight:800;
+}
+#screen-home .home-summary-item.income .summary-icon { color:#477967; background:#e1eee8; }
+#screen-home .home-summary-item.expense .summary-icon { color:#c34d77; background:#f9e1eb; }
+#screen-home .home-summary-item strong { display:block; font-size:clamp(16px,4.4vw,22px); line-height:1.15; white-space:nowrap; color:#392431; }
+#screen-home .home-summary-item small { display:block; margin-top:5px; font-size:12px; color:#806b76; white-space:nowrap; }
+#screen-home .home-summary-divider { height:48px; background:#ead9e1; }
+#screen-home .home-savings { margin:0 0 12px !important; min-height:100px !important; }
+#screen-home .home-goals { margin:12px 0 18px !important; }
+#screen-home .home-section-title { margin-top:20px !important; }
+
+/* Новогодний декор остаётся на фоне, не перекрывает текст и операции */
+.holiday-decor { z-index:0 !important; }
+.holiday-tree, .holiday-snowman { display:none !important; }
+.holiday-flake { opacity:.30 !important; z-index:0 !important; pointer-events:none !important; }
+#screen-home, #screen-history, #screen-goals, #screen-charts { position:relative; z-index:1; }
+.bottom-nav { z-index:1000 !important; overflow:visible !important; }
+nav.bottom-nav > .nav-btn.add-nav {
+  display:flex !important; align-items:center !important; justify-content:center !important;
+  overflow:visible !important; padding:0 !important; min-width:0 !important;
+  transform:none !important; position:relative !important;
+}
+nav.bottom-nav > .nav-btn.add-nav .add-fab {
+  display:grid !important; place-items:center !important;
+  box-sizing:border-box !important; width:62px !important; height:62px !important;
+  min-width:62px !important; min-height:62px !important;
+  padding:0 !important; margin:0 !important; border-radius:50% !important;
+  line-height:1 !important; font-size:40px !important;
+  transform:translateY(-5px) !important;
+}
+.add-sheet { padding-top:14px !important; }
+.add-sheet .sheet-head { margin-bottom:14px !important; }
+.add-sheet .entry-card { margin-top:0 !important; }
+.add-sheet .add-menu { display:none !important; }
+@media(max-width:390px) {
+  #screen-home .home-summary { gap:8px; padding:13px 10px; }
+  #screen-home .home-summary-item { gap:6px; }
+  #screen-home .home-summary-item strong { font-size:16px; }
+  #screen-home .home-summary-item small { font-size:11px; }
+  #screen-home .home-summary-item .summary-icon { width:30px; height:30px; flex-basis:30px; }
+}
+
+</style>
 </head>
 <body>
 
@@ -840,6 +919,17 @@
   <div id="screen-home" class="screen active">
     <div class="home-hero"><div class="home-title">Мой бюджет <span style="color:var(--accent)">♥</span></div><button class="settings-btn" onclick="toggleThemePopover()" aria-label="Настройки темы">⚙️</button></div>
     <div id="home-theme-panel" class="card" style="display:none;padding:10px 12px"><div class="theme-settings-row"><span class="theme-popover-label">Цвет темы:</span><div class="theme-swatches"><button type="button" class="swatch" data-t="sage" style="background:#5b8266" onclick="setTheme('sage')"></button><button type="button" class="swatch" data-t="pink" style="background:#c46d86" onclick="setTheme('pink')"></button><button type="button" class="swatch" data-t="blue" style="background:#557ca6" onclick="setTheme('blue')"></button><button type="button" class="swatch" data-t="sand" style="background:#9c7e54" onclick="setTheme('sand')"></button><button type="button" class="swatch" data-t="lavender" style="background:#7a66a3" onclick="setTheme('lavender')"></button></div></div><button type="button" class="holiday-toggle" id="holiday-toggle-home" onclick="toggleHolidayTheme()"><span>🎄 Новогодняя тема</span><span id="holiday-toggle-state-home">Выкл.</span></button></div>
+    <div class="home-summary" aria-label="Доходы и расходы">
+      <div class="home-summary-item income">
+        <span class="summary-icon">↑</span>
+        <div><strong id="home-total-inc">+0 ₽</strong><small>Доход за месяц</small></div>
+      </div>
+      <div class="home-summary-divider"></div>
+      <div class="home-summary-item expense">
+        <span class="summary-icon">↓</span>
+        <div><strong id="home-total-exp">−0 ₽</strong><small>Расход за месяц</small></div>
+      </div>
+    </div>
     <div class="card home-savings" onclick="switchScreen('goals', document.querySelector('.nav-btn[data-screen=goals]'))"><div class="pig">🐷</div><div style="flex:1"><div class="meta">Накопления</div><div class="value" id="home-total-saved">0 ₽</div></div><span style="font-size:25px;color:var(--hint)">›</span></div>
     <div class="home-goals" id="home-goals"></div>
     <div class="home-section-title"><span>Последние операции</span><button onclick="switchScreen('history', document.querySelector('.nav-btn[data-screen=history]'))">Все ›</button></div>
@@ -910,7 +1000,6 @@
 
   <div class="add-sheet-backdrop" id="add-sheet-backdrop" onclick="if(event.target===this) closeAddSheet()">
     <div class="add-sheet"><div class="sheet-handle"></div><div class="sheet-head"><span>Новая операция</span><button class="sheet-close" onclick="closeAddSheet()">×</button></div>
-      <div class="add-menu"><button onclick="chooseAddType('expense')"><span>↓</span>Расход</button><button onclick="chooseAddType('income')"><span>↑</span>Доход</button><button onclick="chooseAddType('saving')"><span>🐷</span>Накопление</button></div>
       <div id="entry-card-host"></div>
     </div>
   </div>
@@ -1725,6 +1814,19 @@
 
       document.getElementById('total-inc').textContent = `+${inc.toLocaleString('ru-RU')} ₽`;
       document.getElementById('total-exp').textContent = `-${exp.toLocaleString('ru-RU')} ₽`;
+      const homeInc = document.getElementById('home-total-inc');
+      const homeExp = document.getElementById('home-total-exp');
+      const now = new Date();
+      const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      let monthInc = 0, monthExp = 0;
+      transactions.forEach(t => {
+        if (getTxIsoDate(t).slice(0, 7) === currentMonthKey) {
+          if (t.type === 'income') monthInc += Number(t.amount) || 0;
+          else monthExp += Number(t.amount) || 0;
+        }
+      });
+      if (homeInc) homeInc.textContent = `+${monthInc.toLocaleString('ru-RU')} ₽`;
+      if (homeExp) homeExp.textContent = `−${monthExp.toLocaleString('ru-RU')} ₽`;
       document.getElementById('balance').textContent = `${(inc - exp).toLocaleString('ru-RU')} ₽`;
       document.getElementById('header-saved').textContent = `${totalSaved.toLocaleString('ru-RU')} ₽`;
       updateDashboard(totalSaved);
