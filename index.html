@@ -1337,6 +1337,90 @@ body.holiday-on #screen-home #home-recent {
 nav.bottom-nav > .nav-btn.add-nav { display:grid !important;place-items:center !important; }
 nav.bottom-nav > .nav-btn.add-nav .add-fab { left:50% !important;top:50% !important;transform:translate(-50%,-50%) !important; }
 
+
+
+/* === FINAL FIXES: centered close control, theme contrast and pig alignment === */
+.add-sheet .sheet-head {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) 42px !important;
+  align-items:center !important;
+  column-gap:10px !important;
+}
+.add-sheet .sheet-close {
+  -webkit-appearance:none !important; appearance:none !important;
+  position:relative !important;
+  display:grid !important; place-items:center !important;
+  box-sizing:border-box !important;
+  width:42px !important; height:42px !important;
+  min-width:42px !important; min-height:42px !important;
+  flex:0 0 42px !important;
+  padding:0 !important; margin:0 !important;
+  border:1.5px solid color-mix(in srgb, var(--accent) 48%, white) !important;
+  border-radius:50% !important;
+  background:color-mix(in srgb, var(--accent) 17%, var(--card)) !important;
+  color:var(--accent-dark) !important;
+  font-size:0 !important; line-height:0 !important;
+  text-indent:0 !important; transform:none !important;
+}
+.add-sheet .sheet-close::before {
+  content:'×' !important;
+  position:absolute !important; inset:0 !important;
+  display:grid !important; place-items:center !important;
+  width:100% !important; height:100% !important;
+  padding:0 !important; margin:0 !important;
+  font-family:Arial,sans-serif !important;
+  font-size:29px !important; font-weight:400 !important;
+  line-height:1 !important; text-align:center !important;
+  transform:translateY(-1px) !important;
+}
+.add-sheet .sheet-close:focus-visible { outline:2px solid var(--accent) !important; outline-offset:3px !important; }
+
+/* Theme color remains vivid when seasonal mode is off. */
+body:not(.holiday-on) {
+  background-color:var(--bg) !important;
+  background-image:linear-gradient(145deg,
+    color-mix(in srgb, var(--accent) 18%, var(--bg)) 0%,
+    var(--bg) 48%,
+    color-mix(in srgb, var(--accent) 12%, white) 100%) !important;
+}
+body:not(.holiday-on) .card,
+body:not(.holiday-on) .home-summary,
+body:not(.holiday-on) .home-savings,
+body:not(.holiday-on) .home-goal,
+body:not(.holiday-on) .operation-item,
+body:not(.holiday-on) .transaction-item {
+  border-color:color-mix(in srgb, var(--accent) 34%, white) !important;
+  box-shadow:0 5px 18px color-mix(in srgb, var(--accent) 13%, transparent) !important;
+}
+body:not(.holiday-on) .settings-btn,
+body:not(.holiday-on) .sheet-close,
+body:not(.holiday-on) .holiday-toggle,
+body:not(.holiday-on) nav.bottom-nav,
+body:not(.holiday-on) nav.bottom-nav .add-fab {
+  border-color:color-mix(in srgb, var(--accent) 42%, white) !important;
+}
+
+/* Keep the exact two generated piggy-bank images centered and uncropped. */
+#screen-home .home-savings { align-items:center !important; }
+#screen-home .home-savings .pig {
+  position:relative !important;
+  display:flex !important; align-items:center !important; justify-content:center !important;
+  flex:0 0 104px !important; width:104px !important; height:104px !important;
+  min-width:104px !important; margin:0 !important; padding:0 !important;
+  overflow:visible !important; line-height:0 !important;
+}
+#screen-home .home-savings .pig img.pig-reference {
+  position:absolute !important; inset:0 !important;
+  display:none !important; width:100% !important; height:100% !important;
+  max-width:none !important; max-height:none !important;
+  object-fit:contain !important; object-position:center center !important;
+  border:0 !important; border-radius:0 !important;
+  margin:0 !important; padding:0 !important;
+}
+#screen-home .home-savings .pig img.pig-no-hat { display:block !important; }
+body.holiday-on #screen-home .home-savings .pig img.pig-no-hat { display:none !important; }
+body.holiday-on #screen-home .home-savings .pig img.pig-with-hat { display:block !important; }
+
 </style>
 </head>
 <body>
