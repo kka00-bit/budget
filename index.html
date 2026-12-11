@@ -1539,6 +1539,7 @@ body.holiday-on #screen-home .home-savings .pig img.pig-with-hat { display:block
     <div class="card">
       <div style="font-size: 15px; font-weight: 700; margin-bottom: 10px;">Новая цель накопления</div>
       <input type="text" class="note-input" id="new-goal-name" style="margin-bottom:8px;" placeholder="На что копим? (Отпуск, Авто, Подушка...)" enterkeyhint="done">
+      <input type="text" class="note-input" id="new-goal-emoji" style="margin-bottom:8px;" placeholder="Эмодзи цели (например, 🏡 или ✈️)" maxlength="8" enterkeyhint="done">
       <input type="number" class="note-input" id="new-goal-target" style="margin-bottom:10px;" placeholder="Целевая сумма, ₽" inputmode="decimal" enterkeyhint="done">
       <button class="primary-btn" onclick="createGoal()">Добавить цель</button>
     </div>
@@ -2098,6 +2099,7 @@ body.holiday-on #screen-home .home-savings .pig img.pig-with-hat { display:block
     function createGoal() {
       hideKeyboard();
       const name = document.getElementById('new-goal-name').value.trim();
+      const emoji = document.getElementById('new-goal-emoji').value.trim() || '🎯';
       const target = parseFloat(document.getElementById('new-goal-target').value);
 
       if (!name) {
@@ -2112,11 +2114,13 @@ body.holiday-on #screen-home .home-savings .pig img.pig-with-hat { display:block
       goalsList.unshift({
         id: Date.now(),
         name,
+        emoji,
         target,
         saved: 0
       });
 
       document.getElementById('new-goal-name').value = '';
+      document.getElementById('new-goal-emoji').value = '';
       document.getElementById('new-goal-target').value = '';
       if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
       saveGoalsStorage();
@@ -2363,7 +2367,7 @@ body.holiday-on #screen-home .home-savings .pig img.pig-with-hat { display:block
         const goals = goalsList.slice(0, 4);
         goalsEl.innerHTML = goals.length ? goals.map((g, i) => {
           const pct = g.target > 0 ? Math.min(100, Math.round((g.saved || 0) / g.target * 100)) : 0;
-          return `<div class="home-goal"><div class="g-icon">${i === 0 ? '🏠' : '✈️'}</div><div class="g-name">${escapeHtml(g.name)}</div><div class="g-value">${(g.saved || 0).toLocaleString('ru-RU')} ₽</div><div class="g-track"><div class="g-fill" style="width:${pct}%"></div></div></div>`;
+          return `<div class="home-goal"><div class="g-icon">${escapeHtml(g.emoji || '🎯')}</div><div class="g-name">${escapeHtml(g.name)}</div><div class="g-value">${(g.saved || 0).toLocaleString('ru-RU')} ₽</div><div class="g-track"><div class="g-fill" style="width:${pct}%"></div></div></div>`;
         }).join('') : '<div class="home-goal" style="grid-column:1/-1;color:var(--hint)">Добавь цель во вкладке «Накопления»</div>';
       }
       const recent = document.getElementById('home-recent');
@@ -2504,5 +2508,64 @@ nav.bottom-nav .add-fab { background:var(--accent) !important; color:#fff !impor
  #screen-home .home-tx { gap:8px !important;padding-left:9px !important;padding-right:9px !important; }
  #screen-home .home-tx-amount { font-size:14px !important; }
 }
+
+
+/* Final layout corrections from the latest iPhone screenshot */
+/* Keep the portrait artwork proportional: never stretch it to both dimensions. */
+body.holiday-on {
+  background-size: 100% 100vh !important;
+  background-position: center top !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
+}
+/* Give income/expense summary the larger visual weight and savings a compact row. */
+#screen-home .home-summary {
+  min-height: 126px !important;
+  padding: 22px 18px !important;
+  margin: 0 0 13px !important;
+  gap: 14px !important;
+}
+#screen-home .home-summary-item { gap: 11px !important; }
+#screen-home .home-summary-item strong { font-size: clamp(19px, 5.2vw, 25px) !important; }
+#screen-home .home-summary-item small { font-size: 13px !important; }
+#screen-home .home-summary-item .summary-icon { width:40px !important;height:40px !important;flex-basis:40px !important;font-size:25px !important; }
+#screen-home .home-savings {
+  min-height: 104px !important;
+  padding: 10px 16px !important;
+  gap: 12px !important;
+  margin: 0 0 12px !important;
+}
+#screen-home .home-savings .pig {
+  width:82px !important;height:82px !important;flex:0 0 82px !important;
+  overflow:visible !important;background:transparent !important;border-radius:0 !important;
+  display:grid !important;place-items:center !important;
+}
+#screen-home .home-savings .pig img.pig-reference {
+  width:100% !important;height:100% !important;object-fit:contain !important;
+  object-position:50% 50% !important;display:block !important;
+}
+/* The add control is drawn with two centered bars, not a font glyph with a baseline. */
+nav.bottom-nav > .nav-btn.add-nav {
+  display:grid !important;place-items:center !important;position:relative !important;
+  padding:0 !important;overflow:visible !important;align-self:stretch !important;
+}
+nav.bottom-nav > .nav-btn.add-nav .add-fab {
+  position:absolute !important;left:50% !important;top:50% !important;
+  transform:translate(-50%,-50%) !important;
+  width:62px !important;height:62px !important;min-width:62px !important;min-height:62px !important;
+  box-sizing:border-box !important;padding:0 !important;margin:0 !important;border:0 !important;
+  border-radius:50% !important;display:block !important;font-size:0 !important;line-height:0 !important;
+  background:var(--accent) !important;color:#fff !important;box-shadow:0 5px 16px color-mix(in srgb,var(--accent) 32%,transparent) !important;
+}
+nav.bottom-nav > .nav-btn.add-nav .add-fab::before,
+nav.bottom-nav > .nav-btn.add-nav .add-fab::after {
+  content:"";position:absolute;left:50%;top:50%;display:block;
+  width:28px;height:5px;border-radius:4px;background:#fff;
+  transform:translate(-50%,-50%);
+}
+nav.bottom-nav > .nav-btn.add-nav .add-fab::after { transform:translate(-50%,-50%) rotate(90deg); }
+/* Goal creation allows a user-selected emoji; existing goals keep their current data. */
+#screen-goals #new-goal-emoji { text-align:left; }
+#screen-home .home-goal .g-icon { min-height:34px;display:flex;align-items:center;justify-content:flex-start; }
 
 </style>
