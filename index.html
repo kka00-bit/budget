@@ -1691,8 +1691,10 @@ body.holiday-on #screen-home .home-savings .pig img.pig-with-hat { display:block
       decor.innerHTML = '';
       // More frequent, softly distributed winter details.
       const ornaments = [
-        ['🎄','4%','10%'], ['☃️','88%','13%'], ['🎄','9%','43%'],
-        ['☃️','82%','48%'], ['🎄','3%','76%'], ['🎄','91%','82%']
+        ['🎄','2%','8%'], ['☃️','87%','10%'], ['🎄','17%','24%'],
+        ['☃️','72%','29%'], ['🎄','4%','43%'], ['🎄','91%','45%'],
+        ['☃️','23%','58%'], ['🎄','78%','63%'], ['🎄','10%','78%'],
+        ['☃️','88%','82%'], ['🎄','42%','91%'], ['☃️','58%','15%']
       ];
       ornaments.forEach(([symbol,left,top]) => {
         const el = document.createElement('span');
@@ -1700,7 +1702,7 @@ body.holiday-on #screen-home .home-savings .pig img.pig-with-hat { display:block
         el.textContent = symbol; el.style.left = left; el.style.top = top;
         decor.appendChild(el);
       });
-      for (let i = 0; i < 28; i++) {
+      for (let i = 0; i < 56; i++) {
         const flake = document.createElement('span');
         flake.className = 'holiday-flake';
         flake.textContent = i % 4 === 0 ? '❅' : '❄';
@@ -2211,18 +2213,26 @@ body.holiday-on #screen-home .home-savings .pig img.pig-with-hat { display:block
     }
 
     function deleteGoal(id) {
-      const goal = goalsList.find(g => g.id === id);
+      const goal = goalsList.find(g => String(g.id) === String(id));
       if (!goal) return;
-      const released = Math.max(0, Number(goal.saved) || 0);
-      goalsList = goalsList.filter(g => g.id !== id);
-      // Deleting a funded goal releases that money back to the available balance.
-      // Record the release now so monthly analytics do not keep counting old deposits.
-      if (released > 0) {
-        savingsLogs.push({ isoDate: toIsoDate(new Date()), delta: -released });
-        localStorage.setItem('calm_savings_logs', JSON.stringify(savingsLogs));
+
+      goalsList = goalsList.filter(g => String(g.id) !== String(id));
+
+      // Reconcile the movement ledger with the live balances after deletion.
+      // This clears legacy/duplicate log drift (for example a phantom 1,100 ₽)
+      // while preserving the real net balance of all goals that still exist.
+      const actualSaved = goalsList.reduce((sum, g) => sum + Math.max(0, Number(g.saved) || 0), 0);
+      const loggedNet = savingsLogs.reduce((sum, entry) => sum + (Number(entry.delta) || 0), 0);
+      const correction = actualSaved - loggedNet;
+      if (Math.abs(correction) > 0.0001) {
+        savingsLogs.push({ isoDate: toIsoDate(new Date()), delta: correction, reconciliation: true });
       }
+      localStorage.setItem('calm_savings_logs', JSON.stringify(savingsLogs));
+
       saveGoalsStorage();
       renderGoals();
+      if (typeof updateSummary === 'function') updateSummary();
+      if (typeof renderCharts === 'function') renderCharts();
       showToast('Цель удалена');
     }
 
@@ -2861,3 +2871,152 @@ nav.bottom-nav > .nav-btn.add-nav .add-fab::after { transform:translate(-50%,-50
   #screen-home .home-goal-meta { font-size:9.5px; }
 }
 </style>
+
+
+<style id="final-dec14-visual-and-ledger-fixes">
+/* Completely remove the old photographic background and any leftover hero artwork. */
+html, body, #app, .app-shell,
+#screen-home, #screen-history, #screen-goals, #screen-charts,
+#screen-home .home-hero {
+  background-image:none !important;
+}
+body, body.holiday-on {
+  background-color:var(--bg) !important;
+  background-image:linear-gradient(145deg,
+    color-mix(in srgb, var(--accent) 38%, white) 0%,
+    color-mix(in srgb, var(--bg) 60%, var(--accent) 40%) 48%,
+    color-mix(in srgb, var(--accent) 30%, white) 100%) !important;
+  background-repeat:no-repeat !important;
+  background-size:cover !important;
+  background-attachment:fixed !important;
+}
+#screen-home .home-hero::before,
+#screen-home .home-hero::after,
+body::before, body::after {
+  content:none !important;
+  display:none !important;
+  background-image:none !important;
+}
+#screen-home, #screen-history, #screen-goals, #screen-charts {
+  background:transparent !important;
+}
+
+/* Winter mode: frequent small decorations and continuously falling snow.
+   The decor stays behind cards and never blocks taps. */
+#holiday-decor.holiday-decor {
+  display:none !important;
+  position:fixed !important;
+  inset:0 !important;
+  z-index:0 !important;
+  overflow:hidden !important;
+  pointer-events:none !important;
+}
+body.holiday-on #holiday-decor.holiday-decor { display:block !important; }
+#holiday-decor::before, #holiday-decor::after { content:none !important; display:none !important; }
+#holiday-decor .holiday-top-tree,
+#holiday-decor .holiday-top-snowman {
+  display:block !important;
+  position:absolute !important;
+  line-height:1 !important;
+  opacity:.92 !important;
+  filter:drop-shadow(0 2px 4px rgba(70,45,60,.18)) !important;
+  transform:none !important;
+}
+#holiday-decor .holiday-top-tree { font-size:clamp(25px,6.8vw,39px) !important; }
+#holiday-decor .holiday-top-snowman { font-size:clamp(24px,6vw,36px) !important; }
+#holiday-decor .holiday-flake {
+  display:block !important;
+  position:absolute !important;
+  top:-35px !important;
+  color:#fff !important;
+  opacity:.88 !important;
+  text-shadow:0 1px 5px rgba(120,90,120,.28) !important;
+  animation:budget-snow-fall linear infinite !important;
+  will-change:transform !important;
+}
+@keyframes budget-snow-fall {
+  0% { transform:translate3d(0,-6vh,0) rotate(0deg); opacity:0; }
+  8% { opacity:.9; }
+  50% { transform:translate3d(18px,52vh,0) rotate(180deg); opacity:.85; }
+  100% { transform:translate3d(-12px,112vh,0) rotate(360deg); opacity:0; }
+}
+#screen-home, #screen-history, #screen-goals, #screen-charts { position:relative; z-index:1; }
+nav.bottom-nav { z-index:1000 !important; }
+
+/* Income/expense: normal-width type, centered in each half, no clipping. */
+#screen-home .home-summary {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr) !important;
+  align-items:center !important;
+  column-gap:10px !important;
+  box-sizing:border-box !important;
+  width:100% !important;
+  min-width:0 !important;
+  padding:20px 14px !important;
+}
+#screen-home .home-summary-item {
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:7px !important;
+  min-width:0 !important;
+  width:100% !important;
+  text-align:center !important;
+  box-sizing:border-box !important;
+}
+#screen-home .home-summary-item > div {
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:center !important;
+  width:100% !important;
+  min-width:0 !important;
+  text-align:center !important;
+}
+#screen-home .home-summary-item .summary-icon {
+  width:30px !important;
+  height:30px !important;
+  min-width:30px !important;
+  flex:0 0 30px !important;
+  font-size:19px !important;
+  margin:0 auto !important;
+}
+#screen-home .home-summary-item strong {
+  display:block !important;
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  white-space:nowrap !important;
+  text-align:center !important;
+  font-family:inherit !important;
+  font-stretch:normal !important;
+  font-weight:750 !important;
+  letter-spacing:normal !important;
+  transform:none !important;
+  font-size:clamp(19px,5.5vw,24px) !important;
+  line-height:1.12 !important;
+  overflow:visible !important;
+}
+#screen-home .home-summary-item small {
+  display:block !important;
+  width:100% !important;
+  white-space:nowrap !important;
+  text-align:center !important;
+  font-size:clamp(11px,3.2vw,13px) !important;
+  line-height:1.2 !important;
+  margin-top:3px !important;
+}
+#screen-home .home-summary-divider {
+  width:1px !important;
+  min-width:1px !important;
+  height:58px !important;
+  align-self:center !important;
+}
+@media (max-width:390px) {
+  #screen-home .home-summary { column-gap:7px !important; padding-left:10px !important; padding-right:10px !important; }
+  #screen-home .home-summary-item strong { font-size:clamp(18px,5.1vw,21px) !important; }
+  #screen-home .home-summary-item small { font-size:11px !important; }
+}
+</style>
+
